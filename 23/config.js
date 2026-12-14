@@ -209,9 +209,26 @@ window.PRITHA_23_CONFIG = {
             yaw: -0.72,
             pitch: -0.18,
             dist: 455,
-            headline: "Remember the 22nd Tree?",
-            body: "A year ago, you tapped a tiny floating heart and watched 800 pink petals bloom in the dark. Those same petals rose into tonight's sky to become your 23 constellations.",
-            quoteFrom22: "“Hey Pritha ❤️ Happy Birthday 🎂 May God Bless u ✨ And give u happiness. I Love you ♾️”"
+            headline: "Remember Your 22nd Birthday?",
+            body: "A year ago, you tapped a tiny floating heart and watched 800 pink petals bloom in the dark. Those petals rose into tonight's sky—and kept these moments from last year's birthday glowing.",
+            quoteFrom22: "“Hey Pritha ❤️ Happy Birthday 🎂 May God Bless u ✨ And give u happiness. I Love you ♾️”",
+            throwbackPhotos: [
+                {
+                    src: "assets/images/timeline/01-20251222.jpg",
+                    date: "Dec 22, 2025",
+                    caption: "Your 22nd birthday smile—the exact moment last year's chapter began."
+                },
+                {
+                    src: "assets/images/timeline/02-20251222.jpg",
+                    date: "Dec 22, 2025",
+                    caption: "Balloons, cake, and the warmest room celebrating your 22nd."
+                },
+                {
+                    src: "assets/images/timeline/03-20251222.jpg",
+                    date: "Dec 22, 2025",
+                    caption: "Surrounded by family and love on day one of year 22."
+                }
+            ]
         },
 
         // --- CONSTELLATION II: Us, Unfiltered (5 Stars) ---

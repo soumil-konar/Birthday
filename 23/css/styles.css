@@ -1546,3 +1546,57 @@ html, body {
     color: var(--gold);
     font-weight: 600;
 }
+
+/* 22nd Birthday Throwback Strip inside Star 5 (Sneak Peek) */
+.throwback-box {
+    margin: 14px 0 16px;
+    padding: 14px 12px;
+    border-radius: 18px;
+    background: rgba(255, 143, 171, 0.08);
+    border: 1px solid rgba(255, 143, 171, 0.28);
+    text-align: center;
+}
+
+.throwback-label {
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--rose);
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.throwback-frame {
+    cursor: pointer;
+    margin-bottom: 12px;
+}
+
+.throwback-strip {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.throwback-thumb {
+    width: 62px;
+    height: 62px;
+    padding: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    background: #0a071a;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.throwback-thumb.is-active {
+    border-color: var(--gold);
+    transform: scale(1.06);
+}
+
+.throwback-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}

@@ -150,7 +150,7 @@ function initPrologue() {
             state.isSneakPeek = true;
             sky.setSneakPeek(true, [...state.sneakPeekIds]);
             if (cdCaption) cdCaption.textContent = "Full 23rd Sky aligns in";
-            el.prologueSubtitle.textContent = "December 22 is just days away. Tonight, 5 preview stars & wish lanterns are already awake for you.";
+            el.prologueSubtitle.textContent = "December 22 is just days away. Tonight, 5 preview stars, your 22nd birthday photos & wish lanterns are already awake for you.";
             el.igniteCta.textContent = "Open Tonight's Sneak Peek ✨";
             el.crownShortcutBtn.textContent = "⏳ Dec 22";
         } else {
@@ -201,6 +201,20 @@ function initPrologue() {
         }, 6500);
         updateOrbitCounter();
         updateProgressUI();
+
+        // Warm up Sneak Peek photos quietly in the background
+        const warmUrls = [
+            "assets/images/puzzle.jpg",
+            "assets/images/timeline/01-20251222.jpg",
+            "assets/images/timeline/02-20251222.jpg",
+            "assets/images/timeline/03-20251222.jpg"
+        ];
+        const runWarmup = () => warmUrls.forEach(src => { const img = new Image(); img.src = src; });
+        if ("requestIdleCallback" in window) {
+            requestIdleCallback(runWarmup, { timeout: 1500 });
+        } else {
+            setTimeout(runWarmup, 400);
+        }
     };
 
     el.igniteBtn.addEventListener("click", ignite);
@@ -641,6 +655,62 @@ function renderArchive22Modal(star) {
     el.modalBody.appendChild(headline);
     el.modalBody.appendChild(body);
     el.modalBody.appendChild(quote);
+
+    if (Array.isArray(star.throwbackPhotos) && star.throwbackPhotos.length > 0) {
+        let activeIdx = 0;
+        const box = document.createElement("div");
+        box.className = "throwback-box";
+        box.innerHTML = `
+            <div class="throwback-label">🎂 Last Year • December 22, 2025</div>
+            <div class="polaroid-frame throwback-frame">
+                <div class="polaroid-media is-revealed">
+                    <img id="tb-img" src="${star.throwbackPhotos[0].src}" decoding="async" alt="22nd Birthday memory">
+                </div>
+                <div class="polaroid-caption" id="tb-cap">${star.throwbackPhotos[0].caption}</div>
+                <div class="polaroid-date" id="tb-date">${star.throwbackPhotos[0].date}</div>
+            </div>
+            <div class="throwback-strip" id="tb-strip">
+                ${star.throwbackPhotos.map((p, i) => `
+                    <button type="button" class="throwback-thumb ${i === 0 ? "is-active" : ""}" data-idx="${i}">
+                        <img src="${p.src}" decoding="async" alt="22nd Birthday ${i + 1}">
+                    </button>
+                `).join("")}
+            </div>
+        `;
+        el.modalBody.appendChild(box);
+
+        const tbImg = box.querySelector("#tb-img");
+        const tbCap = box.querySelector("#tb-cap");
+        const tbDate = box.querySelector("#tb-date");
+        const tbFrame = box.querySelector(".throwback-frame");
+        attachTiltEffect(tbFrame);
+
+        const selectThrowback = (idx) => {
+            activeIdx = idx;
+            const item = star.throwbackPhotos[idx];
+            tbImg.src = item.src;
+            tbCap.textContent = item.caption;
+            tbDate.textContent = item.date;
+            box.querySelectorAll(".throwback-thumb").forEach((btn, i) => {
+                btn.classList.toggle("is-active", i === idx);
+            });
+        };
+
+        box.querySelectorAll(".throwback-thumb").forEach(btn => {
+            btn.addEventListener("click", () => {
+                haptics.tap();
+                audio.playWhisperSparkle();
+                selectThrowback(Number(btn.dataset.idx) || 0);
+            });
+        });
+
+        tbFrame.addEventListener("click", () => {
+            haptics.tap();
+            audio.playWhisperSparkle();
+            selectThrowback((activeIdx + 1) % star.throwbackPhotos.length);
+        });
+    }
+
     el.modalBody.appendChild(portalBtn);
 
     // Draw mini animated 22nd heart tree + rising petals
