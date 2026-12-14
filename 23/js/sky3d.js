@@ -1,11 +1,7 @@
 /**
- * 3D Celestial Sky Engine ("23 Constellations of Us")
- * High-DPI 3D perspective sky dome with:
- * - Audio-reactive nebula & 2,400+ depth-layered twinkling stars
- * - Rising heart petals from Chapter 22
- * - 5 Constellations & 23 interactive stars with orbital bloom halos & lines
- * - Smooth damped 3D camera flight, touch/mouse drag, and hover/tap raycasting
- * - 3D shooting stars, sky lanterns, and ballistic fireworks
+ * 3D Celestial Observatory Engine ("Pritha · XXIII")
+ * Crisp multi-magnitude pinpoint starfield, subtle coordinate meridians,
+ * tungsten bokeh embers, PRITHA star-calligraphy, lanterns, and fireworks.
  */
 
 export class Sky3DEngine {
@@ -22,14 +18,13 @@ export class Sky3DEngine {
         this.height = window.innerHeight;
         this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-        // Camera state
         this.camera = {
             yaw: -0.35,
             pitch: 0.08,
             targetYaw: -0.35,
             targetPitch: 0.08,
-            fov: 68,
-            targetFov: 68,
+            fov: 66,
+            targetFov: 66,
             parallaxX: 0,
             parallaxY: 0,
             autoDrift: true,
@@ -44,9 +39,8 @@ export class Sky3DEngine {
         this.hoveredStar = null;
         this.focusedStarId = null;
 
-        // World entities
         this.bgStars = [];
-        this.petals = [];
+        this.motes = [];
         this.shootingStars = [];
         this.lanterns = [];
         this.fireworks = [];
@@ -54,9 +48,9 @@ export class Sky3DEngine {
         this.interactiveStars = [];
         this.constellationEdges = [];
         this.nameGlyphs = [];
+        this.meridianRings = [];
         this.projectedStars = [];
 
-        // Pointer drag state
         this.pointer = {
             down: false,
             startX: 0,
@@ -79,26 +73,22 @@ export class Sky3DEngine {
     }
 
     _buildSprites() {
-        const colors = {
-            white: ["rgba(255,255,255,1)", "rgba(210,225,255,0.45)", "rgba(180,200,255,0)"],
-            gold: ["rgba(255,250,230,1)", "rgba(255,214,138,0.55)", "rgba(255,175,90,0)"],
-            rose: ["rgba(255,242,247,1)", "rgba(255,143,171,0.58)", "rgba(255,95,140,0)"],
-            lavender: ["rgba(248,244,255,1)", "rgba(205,180,219,0.52)", "rgba(157,141,241,0)"],
-            aqua: ["rgba(240,255,255,1)", "rgba(168,218,220,0.52)", "rgba(110,180,210,0)"],
-            lantern: ["rgba(255,248,225,1)", "rgba(255,175,95,0.6)", "rgba(255,105,55,0)"]
+        const specs = {
+            brass: ["rgba(255,244,224,0.95)", "rgba(223,185,122,0.34)", "rgba(223,185,122,0)"],
+            ivory: ["rgba(255,252,246,0.95)", "rgba(218,224,238,0.28)", "rgba(218,224,238,0)"],
+            lantern: ["rgba(255,238,198,0.95)", "rgba(232,168,94,0.38)", "rgba(212,120,62,0)"]
         };
-
-        Object.entries(colors).forEach(([key, stops]) => {
+        Object.entries(specs).forEach(([key, stops]) => {
             const c = document.createElement("canvas");
-            c.width = 64;
-            c.height = 64;
+            c.width = 48;
+            c.height = 48;
             const cx = c.getContext("2d");
-            const g = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
+            const g = cx.createRadialGradient(24, 24, 0, 24, 24, 24);
             g.addColorStop(0, stops[0]);
             g.addColorStop(0.28, stops[1]);
             g.addColorStop(1, stops[2]);
             cx.fillStyle = g;
-            cx.fillRect(0, 0, 64, 64);
+            cx.fillRect(0, 0, 48, 48);
             this.sprites[key] = c;
         });
     }
@@ -113,46 +103,55 @@ export class Sky3DEngine {
     }
 
     _buildUniverse() {
-        // 1. Background 3D deep field stars across the entire sphere (leaner count on mobile for instant 60fps)
-        const palette = ["white", "white", "white", "gold", "rose", "lavender", "aqua"];
-        const bgCount = Math.min(this.width, this.height) < 640 ? 1100 : 2100;
+        // 1. Crisp multi-magnitude astronomical stars
+        const tints = ["#f6f2ea", "#f6f2ea", "#e8edf8", "#f0dec0", "#e3c5c8"];
+        const bgCount = Math.min(this.width, this.height) < 640 ? 1150 : 2100;
         for (let i = 0; i < bgCount; i++) {
             const u = Math.random();
             const v = Math.random();
             const yaw = u * Math.PI * 2 - Math.PI;
-            const pitch = Math.asin(2 * v - 1) * 0.92;
+            const pitch = Math.asin(2 * v - 1) * 0.94;
             const dist = 560 + Math.random() * 540;
             const pos = this._sphericalToWorld(yaw, pitch, dist);
             this.bgStars.push({
                 ...pos,
-                size: Math.random() < 0.08 ? 2.2 + Math.random() * 1.8 : 0.7 + Math.random() * 1.3,
-                sprite: palette[Math.floor(Math.random() * palette.length)],
+                size: Math.random() < 0.06 ? 1.7 + Math.random() * 0.7 : 0.65 + Math.random() * 0.85,
+                color: tints[Math.floor(Math.random() * tints.length)],
                 phase: Math.random() * Math.PI * 2,
-                speed: 0.8 + Math.random() * 2.2,
-                alpha: 0.35 + Math.random() * 0.65
+                speed: 0.6 + Math.random() * 1.8,
+                alpha: 0.25 + Math.random() * 0.72
             });
         }
 
-        // 2. Nebula volumetric mist anchors in 3D space
+        // 2. Subtle atmospheric twilight veil (muted indigo-slate, zero neon)
         const nebulaSpecs = [
-            { yaw: -0.6, pitch: 0.12, dist: 720, r: 420, color: "rgba(255, 118, 165, 0.13)" },
-            { yaw: 0.55, pitch: 0.18, dist: 740, r: 460, color: "rgba(147, 130, 245, 0.14)" },
-            { yaw: 1.75, pitch: 0.08, dist: 730, r: 440, color: "rgba(102, 198, 214, 0.12)" },
-            { yaw: -1.72, pitch: 0.22, dist: 730, r: 450, color: "rgba(205, 155, 230, 0.13)" },
-            { yaw: 0.0, pitch: 0.52, dist: 690, r: 460, color: "rgba(255, 206, 128, 0.14)" },
-            { yaw: 3.1, pitch: -0.05, dist: 760, r: 480, color: "rgba(120, 145, 245, 0.12)" }
+            { yaw: -0.6, pitch: 0.12, dist: 760, r: 440, color: "rgba(38, 46, 74, 0.22)" },
+            { yaw: 0.8, pitch: 0.18, dist: 760, r: 460, color: "rgba(56, 44, 52, 0.16)" },
+            { yaw: 1.9, pitch: 0.1, dist: 760, r: 440, color: "rgba(34, 48, 66, 0.18)" },
+            { yaw: -1.7, pitch: 0.2, dist: 760, r: 450, color: "rgba(44, 42, 68, 0.18)" },
+            { yaw: 0.0, pitch: 0.55, dist: 720, r: 460, color: "rgba(74, 58, 42, 0.16)" }
         ];
         this.nebulaBlobs = nebulaSpecs.map(n => ({
             ...n,
             ...this._sphericalToWorld(n.yaw, n.pitch, n.dist)
         }));
 
-        // 3. Rising pink petals (Year 22 callback)
-        for (let i = 0; i < 42; i++) {
-            this.petals.push(this._makePetal(true));
+        // 3. Astronomical coordinate meridian rings (subtle observatory plate lines)
+        [-0.2, 0.15, 0.5].forEach(pitch => {
+            const ring = [];
+            for (let a = 0; a <= 48; a++) {
+                const yaw = (a / 48) * Math.PI * 2 - Math.PI;
+                ring.push(this._sphericalToWorld(yaw, pitch, 600));
+            }
+            this.meridianRings.push(ring);
+        });
+
+        // 4. Warm tungsten floating motes (evoking fairy lights from puzzle.jpg)
+        for (let i = 0; i < 28; i++) {
+            this.motes.push(this._makeMote(true));
         }
 
-        // 4. Interactive 23 stars from config
+        // 5. Interactive 23 stars from config
         const constellationMap = new Map(this.config.constellations.map(c => [c.id, c]));
         this.interactiveStars = this.config.stars.map(star => {
             const world = this._sphericalToWorld(star.yaw, star.pitch, star.dist);
@@ -160,12 +159,12 @@ export class Sky3DEngine {
             return {
                 ...star,
                 ...world,
-                color: cInfo ? cInfo.color : "#ffd9a0",
+                color: cInfo ? cInfo.color : "#dfb97a",
                 pulsePhase: Math.random() * Math.PI * 2
             };
         });
 
-        // 5. Build constellation lines connecting stars within each constellation
+        // 6. Constellation edges
         this.config.constellations.forEach(c => {
             const stars = this.interactiveStars.filter(s => s.constellationId === c.id);
             for (let i = 0; i < stars.length - 1; i++) {
@@ -176,7 +175,6 @@ export class Sky3DEngine {
                     b: stars[i + 1]
                 });
             }
-            // Close the Crown constellation into a luminous celestial triangle/crown
             if (c.id === "crown-23" && stars.length === 3) {
                 this.constellationEdges.push({
                     constellationId: c.id,
@@ -187,7 +185,7 @@ export class Sky3DEngine {
             }
         });
 
-        // 6. Subtle celestial star-calligraphy spelling "PRITHA" above the 23rd Crown
+        // 7. Celestial calligraphy spelling PRITHA high in the sky
         this._buildNameConstellation((this.config.recipientName || "PRITHA").toUpperCase());
     }
 
@@ -220,20 +218,15 @@ export class Sky3DEngine {
         });
     }
 
-    _makePetal(randomHeight = false) {
-        const yaw = (Math.random() - 0.5) * Math.PI * 2;
-        const dist = 260 + Math.random() * 260;
-        const pitch = randomHeight ? (-0.55 + Math.random() * 1.1) : -0.62;
+    _makeMote(randomHeight = false) {
         return {
-            yaw,
-            pitch,
-            dist,
-            vy: 0.045 + Math.random() * 0.06,
-            swayFreq: 0.8 + Math.random() * 1.5,
-            swayAmp: 0.015 + Math.random() * 0.025,
-            size: 3.5 + Math.random() * 4.5,
-            rot: Math.random() * Math.PI * 2,
-            rotSpeed: (Math.random() - 0.5) * 1.5,
+            yaw: (Math.random() - 0.5) * Math.PI * 2,
+            pitch: randomHeight ? (-0.52 + Math.random() * 1.05) : -0.56,
+            dist: 260 + Math.random() * 240,
+            vy: 0.032 + Math.random() * 0.04,
+            swayFreq: 0.7 + Math.random() * 1.2,
+            swayAmp: 0.012 + Math.random() * 0.02,
+            size: 1.4 + Math.random() * 1.8,
             phase: Math.random() * Math.PI * 2
         };
     }
@@ -255,9 +248,8 @@ export class Sky3DEngine {
             this.pointer.x = x;
             this.pointer.y = y;
 
-            // Parallax target
-            this.camera.parallaxX = (x / Math.max(1, this.width) - 0.5) * 0.045;
-            this.camera.parallaxY = (y / Math.max(1, this.height) - 0.5) * -0.03;
+            this.camera.parallaxX = (x / Math.max(1, this.width) - 0.5) * 0.035;
+            this.camera.parallaxY = (y / Math.max(1, this.height) - 0.5) * -0.025;
 
             if (!this.pointer.down) return;
             const dx = x - this.pointer.lastX;
@@ -275,7 +267,6 @@ export class Sky3DEngine {
             if (!this.pointer.down) return;
             this.pointer.down = false;
 
-            // Treat short movement as a tap/click
             if (this.pointer.moved < 10 && this.ignited) {
                 const hit = this._hitTest(x, y);
                 if (hit) {
@@ -312,11 +303,10 @@ export class Sky3DEngine {
             if (t) onUp(t.clientX, t.clientY);
         }, { passive: true });
 
-        // Subtle zoom with mouse wheel
         this.canvas.addEventListener("wheel", e => {
             if (!this.ignited) return;
             e.preventDefault();
-            this.camera.targetFov = Math.max(46, Math.min(82, this.camera.targetFov + e.deltaY * 0.03));
+            this.camera.targetFov = Math.max(48, Math.min(80, this.camera.targetFov + e.deltaY * 0.03));
         }, { passive: false });
     }
 
@@ -331,11 +321,10 @@ export class Sky3DEngine {
 
     ignite() {
         this.ignited = true;
-        this.camera.warpSpeed = 1.0;
-        this.camera.targetFov = this.width < 700 ? 74 : 66;
+        this.camera.warpSpeed = 0.8;
+        this.camera.targetFov = this.width < 700 ? 72 : 64;
         this.flyTo(-0.55, 0.05);
         this.spawnShootingStar();
-        setTimeout(() => this.spawnShootingStar(), 450);
     }
 
     setVisited(ids) {
@@ -352,7 +341,6 @@ export class Sky3DEngine {
     }
 
     flyTo(yaw, pitch, focusStarId = null) {
-        // Shortest-angle wrap for yaw
         let diff = yaw - this.camera.targetYaw;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
@@ -364,7 +352,7 @@ export class Sky3DEngine {
 
     flyToStar(star) {
         this.flyTo(star.yaw, star.pitch, star.id);
-        this.spawnStarBurst(star.x, star.y, star.z, star.color, 18);
+        this.spawnStarBurst(star.x, star.y, star.z, "#dfb97a", 14);
     }
 
     flyToConstellation(constellation) {
@@ -372,44 +360,42 @@ export class Sky3DEngine {
     }
 
     spawnShootingStar() {
-        const yaw = this.camera.yaw + (Math.random() - 0.5) * 1.4;
-        const pitch = 0.25 + Math.random() * 0.45;
+        const yaw = this.camera.yaw + (Math.random() - 0.5) * 1.3;
+        const pitch = 0.24 + Math.random() * 0.42;
         this.shootingStars.push({
             yaw,
             pitch,
-            dist: 480 + Math.random() * 140,
-            dyaw: (Math.random() > 0.5 ? 1 : -1) * (0.55 + Math.random() * 0.45),
-            dpitch: -(0.22 + Math.random() * 0.22),
+            dist: 500 + Math.random() * 140,
+            dyaw: (Math.random() > 0.5 ? 1 : -1) * (0.48 + Math.random() * 0.4),
+            dpitch: -(0.18 + Math.random() * 0.18),
             life: 0,
-            maxLife: 0.9 + Math.random() * 0.5
+            maxLife: 0.85 + Math.random() * 0.45
         });
     }
 
     spawnLanternAtScreen(sx, sy) {
         const normX = (sx / this.width - 0.5) * 1.1;
-        const yaw = this.camera.yaw + normX;
-        const pitch = this.camera.pitch - 0.22;
-        this.spawnLantern(yaw, pitch);
+        this.spawnLantern(this.camera.yaw + normX, this.camera.pitch - 0.22);
     }
 
-    spawnLantern(yaw = this.camera.yaw + (Math.random() - 0.5) * 1.0, pitch = -0.35) {
+    spawnLantern(yaw = this.camera.yaw + (Math.random() - 0.5) * 0.9, pitch = -0.35) {
         this.lanterns.push({
             yaw,
             pitch,
-            dist: 240 + Math.random() * 200,
-            vy: 0.08 + Math.random() * 0.05,
+            dist: 260 + Math.random() * 180,
+            vy: 0.068 + Math.random() * 0.04,
             swayPhase: Math.random() * Math.PI * 2,
-            scale: 0.8 + Math.random() * 0.6,
+            scale: 0.75 + Math.random() * 0.5,
             life: 0,
-            maxLife: 16 + Math.random() * 6
+            maxLife: 17 + Math.random() * 6
         });
     }
 
-    spawnStarBurst(wx, wy, wz, color = "#ffd9a0", count = 24) {
+    spawnStarBurst(wx, wy, wz, color = "#dfb97a", count = 16) {
         for (let i = 0; i < count; i++) {
             const theta = Math.random() * Math.PI * 2;
             const phi = Math.acos(2 * Math.random() - 1);
-            const speed = 28 + Math.random() * 65;
+            const speed = 22 + Math.random() * 48;
             this.burstParticles.push({
                 x: wx,
                 y: wy,
@@ -419,36 +405,36 @@ export class Sky3DEngine {
                 vz: Math.sin(phi) * Math.sin(theta) * speed,
                 color,
                 life: 0,
-                maxLife: 0.8 + Math.random() * 0.5,
-                size: 1.8 + Math.random() * 2.2
+                maxLife: 0.75 + Math.random() * 0.45,
+                size: 1.1 + Math.random() * 1.3
             });
         }
     }
 
     launchFireworksBurst(count = 5) {
-        const colors = ["#ffd9a0", "#ff8fab", "#a8dadc", "#cdb4db", "#fff1b8"];
+        const colors = ["#f2ede4", "#dfb97a", "#e8c897", "#d48b94"];
         for (let w = 0; w < count; w++) {
             setTimeout(() => {
-                const yaw = this.camera.yaw + (Math.random() - 0.5) * 0.95;
-                const pitch = this.camera.pitch + (Math.random() - 0.15) * 0.45;
-                const origin = this._sphericalToWorld(yaw, pitch, 360 + Math.random() * 90);
+                const yaw = this.camera.yaw + (Math.random() - 0.5) * 0.9;
+                const pitch = this.camera.pitch + (Math.random() - 0.15) * 0.42;
+                const origin = this._sphericalToWorld(yaw, pitch, 380 + Math.random() * 80);
                 const c = colors[Math.floor(Math.random() * colors.length)];
                 this.audio?.playFireworkBurst();
-                for (let i = 0; i < 65; i++) {
+                for (let i = 0; i < 55; i++) {
                     const theta = Math.random() * Math.PI * 2;
                     const phi = Math.acos(2 * Math.random() - 1);
-                    const speed = 55 + Math.random() * 115;
+                    const speed = 48 + Math.random() * 100;
                     this.fireworks.push({
                         x: origin.x,
                         y: origin.y,
                         z: origin.z,
                         vx: Math.sin(phi) * Math.cos(theta) * speed,
-                        vy: Math.cos(phi) * speed + 18,
+                        vy: Math.cos(phi) * speed + 14,
                         vz: Math.sin(phi) * Math.sin(theta) * speed,
-                        color: i % 5 === 0 ? "#ffffff" : c,
+                        color: i % 4 === 0 ? "#ffffff" : c,
                         life: 0,
-                        maxLife: 1.4 + Math.random() * 0.8,
-                        size: 2.2 + Math.random() * 2.5
+                        maxLife: 1.35 + Math.random() * 0.7,
+                        size: 1.3 + Math.random() * 1.6
                     });
                 }
             }, w * 380);
@@ -502,30 +488,26 @@ export class Sky3DEngine {
     }
 
     _update(dt, t) {
-        // Gentle idle auto-drift until user interacts
         if (this.ignited && this.camera.autoDrift) {
-            this.camera.targetYaw += dt * 0.032;
+            this.camera.targetYaw += dt * 0.025;
         }
 
         const ease = 1 - Math.exp(-5.5 * dt);
         this.camera.yaw += (this.camera.targetYaw - this.camera.yaw) * ease;
         this.camera.pitch += (this.camera.targetPitch - this.camera.pitch) * ease;
         this.camera.fov += (this.camera.targetFov - this.camera.fov) * ease;
-        this.camera.warpSpeed = Math.max(0, this.camera.warpSpeed - dt * 0.75);
+        this.camera.warpSpeed = Math.max(0, this.camera.warpSpeed - dt * 0.8);
 
-        // Petals rising from Year 22
-        for (let i = 0; i < this.petals.length; i++) {
-            const p = this.petals[i];
-            p.pitch += p.vy * dt;
-            p.yaw += Math.sin(t * p.swayFreq + p.phase) * p.swayAmp * dt;
-            p.rot += p.rotSpeed * dt;
-            if (p.pitch > 0.75) {
-                this.petals[i] = this._makePetal(false);
+        for (let i = 0; i < this.motes.length; i++) {
+            const m = this.motes[i];
+            m.pitch += m.vy * dt;
+            m.yaw += Math.sin(t * m.swayFreq + m.phase) * m.swayAmp * dt;
+            if (m.pitch > 0.72) {
+                this.motes[i] = this._makeMote(false);
             }
         }
 
-        // Occasional shooting star
-        if (this.ignited && Math.random() < dt * 0.22) {
+        if (this.ignited && Math.random() < dt * 0.14) {
             this.spawnShootingStar();
         }
         this.shootingStars = this.shootingStars.filter(s => {
@@ -535,15 +517,13 @@ export class Sky3DEngine {
             return s.life < s.maxLife;
         });
 
-        // Sky lanterns rising
         this.lanterns = this.lanterns.filter(l => {
             l.life += dt;
             l.pitch += l.vy * dt;
-            l.yaw += Math.sin(t * 0.9 + l.swayPhase) * 0.03 * dt;
+            l.yaw += Math.sin(t * 0.8 + l.swayPhase) * 0.025 * dt;
             return l.life < l.maxLife && l.pitch < 0.95;
         });
 
-        // Star bursts & fireworks
         this.burstParticles = this.burstParticles.filter(b => {
             b.life += dt;
             b.x += b.vx * dt;
@@ -557,16 +537,15 @@ export class Sky3DEngine {
 
         this.fireworks = this.fireworks.filter(f => {
             f.life += dt;
-            f.vy -= 42 * dt;
+            f.vy -= 38 * dt;
             f.x += f.vx * dt;
             f.y += f.vy * dt;
             f.z += f.vz * dt;
-            f.vx *= 0.975;
-            f.vz *= 0.975;
+            f.vx *= 0.976;
+            f.vz *= 0.976;
             return f.life < f.maxLife;
         });
 
-        // Desktop hover tracking
         if (this.ignited && !this.pointer.down && this.pointer.x >= 0) {
             const hit = this._hitTest(this.pointer.x, this.pointer.y);
             if (hit !== this.hoveredStar) {
@@ -583,28 +562,25 @@ export class Sky3DEngine {
         const h = this.height;
         const energy = this.audio ? this.audio.getAudioEnergy() : { bass: 0.2, mid: 0.2, energy: 0.2 };
 
-        // 1. Deep astronomical gradient sky
+        // 1. Deep nocturnal observatory sky
         const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
-        skyGrad.addColorStop(0, "#03020a");
-        skyGrad.addColorStop(0.52, "#09071b");
-        skyGrad.addColorStop(0.86, "#140e29");
-        skyGrad.addColorStop(1, "#1e122e");
+        skyGrad.addColorStop(0, "#05060b");
+        skyGrad.addColorStop(0.58, "#090b14");
+        skyGrad.addColorStop(1, "#111320");
         ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, w, h);
 
         const camYaw = this.camera.yaw + this.camera.parallaxX;
         const camPitch = this.camera.pitch + this.camera.parallaxY;
-        // Scale FOV comfortably for narrow portrait mobile viewports so constellations aren't cropped
         const refSize = w < h ? Math.min(w * 1.22, h * 0.75) : Math.max(w, h);
         const focal = (refSize * 0.5) / Math.tan((this.camera.fov * Math.PI) / 360);
 
-        // 2. Nebula clouds (additive)
+        // 2. Subtle muted atmospheric mist
         ctx.save();
-        ctx.globalCompositeOperation = "lighter";
         for (const n of this.nebulaBlobs) {
             const p = this._project(n.x, n.y, n.z, camYaw, camPitch, focal);
             if (!p) continue;
-            const radius = n.r * p.scale * (1 + energy.bass * 0.22);
+            const radius = n.r * p.scale * (1 + energy.bass * 0.1);
             if (p.sx + radius < 0 || p.sx - radius > w || p.sy + radius < 0 || p.sy - radius > h) continue;
             const g = ctx.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, radius);
             g.addColorStop(0, n.color);
@@ -615,101 +591,113 @@ export class Sky3DEngine {
             ctx.fill();
         }
 
-        // 3. Background deep-field stars
+        // 3. Astronomical declination coordinate arcs (ultra-subtle plate lines)
+        ctx.strokeStyle = "rgba(223, 185, 122, 0.055)";
+        ctx.lineWidth = 0.75;
+        for (const ring of this.meridianRings) {
+            ctx.beginPath();
+            let started = false;
+            for (const pt of ring) {
+                const p = this._project(pt.x, pt.y, pt.z, camYaw, camPitch, focal);
+                if (!p || p.sx < -200 || p.sx > w + 200) {
+                    started = false;
+                    continue;
+                }
+                if (!started) {
+                    ctx.moveTo(p.sx, p.sy);
+                    started = true;
+                } else {
+                    ctx.lineTo(p.sx, p.sy);
+                }
+            }
+            ctx.stroke();
+        }
+
+        // 4. Crisp pinpoint deep-field stars
         for (const s of this.bgStars) {
             const p = this._project(s.x, s.y, s.z, camYaw, camPitch, focal);
-            if (!p || p.sx < -20 || p.sx > w + 20 || p.sy < -20 || p.sy > h + 20) continue;
+            if (!p || p.sx < -10 || p.sx > w + 10 || p.sy < -10 || p.sy > h + 10) continue;
 
-            const twinkle = 0.62 + 0.38 * Math.sin(t * s.speed + s.phase);
-            const audioBoost = 1 + energy.energy * 0.45;
-            const radius = s.size * (0.9 + p.scale * 0.4) * (1 + this.camera.warpSpeed * 1.4);
-            ctx.globalAlpha = Math.min(1, s.alpha * twinkle * audioBoost);
+            const twinkle = 0.65 + 0.35 * Math.sin(t * s.speed + s.phase);
+            const alpha = Math.min(0.95, s.alpha * twinkle * (1 + energy.energy * 0.25));
+            const r = s.size * (0.7 + p.scale * 0.22);
 
-            const sprite = this.sprites[s.sprite] || this.sprites.white;
-            const drawR = radius * 4.2;
-            ctx.drawImage(sprite, p.sx - drawR, p.sy - drawR, drawR * 2, drawR * 2);
-
-            if (this.camera.warpSpeed > 0.08) {
-                ctx.strokeStyle = "rgba(255,240,255,0.28)";
-                ctx.lineWidth = Math.max(0.8, radius * 0.6);
-                ctx.beginPath();
-                ctx.moveTo(p.sx, p.sy);
-                ctx.lineTo(
-                    p.sx + (p.sx - w * 0.5) * this.camera.warpSpeed * 0.18,
-                    p.sy + (p.sy - h * 0.5) * this.camera.warpSpeed * 0.18
-                );
-                ctx.stroke();
-            }
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = s.color;
+            ctx.beginPath();
+            ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+            ctx.fill();
         }
         ctx.globalAlpha = 1;
 
-        // 4. Rising petals from Year 22 heart tree
-        for (const pet of this.petals) {
-            const wp = this._sphericalToWorld(pet.yaw, pet.pitch, pet.dist);
+        // 5. Warm tungsten bokeh motes rising softly
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (const m of this.motes) {
+            const wp = this._sphericalToWorld(m.yaw, m.pitch, m.dist);
             const p = this._project(wp.x, wp.y, wp.z, camYaw, camPitch, focal);
-            if (!p || p.sx < -30 || p.sx > w + 30 || p.sy < -30 || p.sy > h + 30) continue;
-            const fade = Math.max(0, Math.min(1, (0.75 - pet.pitch) * 3));
-            ctx.save();
-            ctx.translate(p.sx, p.sy);
-            ctx.rotate(pet.rot);
-            ctx.globalAlpha = 0.55 * fade;
-            ctx.fillStyle = "#ff8fab";
-            ctx.beginPath();
-            const sz = pet.size * Math.min(1.6, p.scale * 0.9);
-            ctx.moveTo(0, -sz * 0.5);
-            ctx.bezierCurveTo(sz * 0.9, -sz, sz * 1.2, sz * 0.4, 0, sz);
-            ctx.bezierCurveTo(-sz * 1.2, sz * 0.4, -sz * 0.9, -sz, 0, -sz * 0.5);
-            ctx.fill();
-            ctx.restore();
+            if (!p || p.sx < -20 || p.sx > w + 20 || p.sy < -20 || p.sy > h + 20) continue;
+            const fade = Math.max(0, Math.min(1, (0.72 - m.pitch) * 2.8));
+            const sz = m.size * Math.min(1.4, p.scale * 0.7) * 4;
+            ctx.globalAlpha = 0.28 * fade;
+            ctx.drawImage(this.sprites.brass, p.sx - sz, p.sy - sz, sz * 2, sz * 2);
         }
 
-        // 5. Shooting stars
+        // 6. Shooting stars (crisp hairline streak)
         for (const st of this.shootingStars) {
             const headPos = this._sphericalToWorld(st.yaw, st.pitch, st.dist);
             const tailPos = this._sphericalToWorld(st.yaw - st.dyaw * 0.14, st.pitch - st.dpitch * 0.14, st.dist);
             const hp = this._project(headPos.x, headPos.y, headPos.z, camYaw, camPitch, focal);
             const tp = this._project(tailPos.x, tailPos.y, tailPos.z, camYaw, camPitch, focal);
             if (!hp || !tp) continue;
-            const alpha = Math.sin((st.life / st.maxLife) * Math.PI);
+            const alpha = Math.sin((st.life / st.maxLife) * Math.PI) * 0.85;
             const grad = ctx.createLinearGradient(tp.sx, tp.sy, hp.sx, hp.sy);
-            grad.addColorStop(0, "rgba(255,217,160,0)");
-            grad.addColorStop(1, `rgba(255,248,235,${alpha})`);
+            grad.addColorStop(0, "rgba(242,237,228,0)");
+            grad.addColorStop(1, `rgba(242,237,228,${alpha})`);
             ctx.strokeStyle = grad;
-            ctx.lineWidth = 2.2;
+            ctx.lineWidth = 1.25;
             ctx.beginPath();
             ctx.moveTo(tp.sx, tp.sy);
             ctx.lineTo(hp.sx, hp.sy);
             ctx.stroke();
-            ctx.drawImage(this.sprites.gold, hp.sx - 10, hp.sy - 10, 20, 20);
         }
 
-        // 6. Sky Lanterns
+        // 7. Minimalist glowing paper sky lanterns
         for (const l of this.lanterns) {
             const wp = this._sphericalToWorld(l.yaw, l.pitch, l.dist);
             const p = this._project(wp.x, wp.y, wp.z, camYaw, camPitch, focal);
             if (!p) continue;
-            const alpha = Math.min(1, l.life * 1.5) * Math.min(1, (l.maxLife - l.life) * 0.4);
-            const sz = 14 * l.scale * Math.min(1.6, p.scale * 0.7);
+            const alpha = Math.min(1, l.life * 1.4) * Math.min(1, (l.maxLife - l.life) * 0.4);
+            const sz = 10 * l.scale * Math.min(1.5, p.scale * 0.65);
+
             ctx.save();
-            ctx.globalAlpha = alpha;
+            ctx.globalAlpha = alpha * 0.85;
             ctx.drawImage(this.sprites.lantern, p.sx - sz * 2.2, p.sy - sz * 2.2, sz * 4.4, sz * 4.4);
-            ctx.fillStyle = "rgba(255, 205, 130, 0.9)";
+
+            // Trapezoid paper lantern silhouette
+            ctx.fillStyle = "rgba(240, 178, 102, 0.82)";
             ctx.beginPath();
-            ctx.roundRect(p.sx - sz * 0.45, p.sy - sz * 0.65, sz * 0.9, sz * 1.15, sz * 0.25);
+            ctx.moveTo(p.sx - sz * 0.45, p.sy - sz * 0.58);
+            ctx.lineTo(p.sx + sz * 0.45, p.sy - sz * 0.58);
+            ctx.lineTo(p.sx + sz * 0.28, p.sy + sz * 0.52);
+            ctx.lineTo(p.sx - sz * 0.28, p.sy + sz * 0.52);
+            ctx.closePath();
             ctx.fill();
-            ctx.fillStyle = "#fff8dc";
+
+            ctx.fillStyle = "#fff5dc";
             ctx.beginPath();
-            ctx.arc(p.sx, p.sy + sz * 0.25, sz * 0.18, 0, Math.PI * 2);
+            ctx.arc(p.sx, p.sy + sz * 0.25, sz * 0.14, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
         }
 
         if (!this.ignited) {
             ctx.restore();
+            ctx.restore();
             return;
         }
 
-        // 7. Project interactive stars & render constellation lines
+        // 8. Project interactive stars & draw fine astronomical filaments
         const projectedMap = new Map();
         this.projectedStars = [];
         for (const star of this.interactiveStars) {
@@ -722,57 +710,46 @@ export class Sky3DEngine {
             }
         }
 
-        // Draw edges
         for (const edge of this.constellationEdges) {
             const pa = projectedMap.get(edge.a.id);
             const pb = projectedMap.get(edge.b.id);
             if (!pa || !pb) continue;
-            const aVisited = this.visitedIds.has(edge.a.id);
-            const bVisited = this.visitedIds.has(edge.b.id);
-            const both = aVisited && bVisited;
+            const both = !this.sneakPeekActive && this.visitedIds.has(edge.a.id) && this.visitedIds.has(edge.b.id);
             ctx.save();
-            ctx.strokeStyle = edge.color;
-            ctx.globalAlpha = both ? 0.58 : (aVisited || bVisited ? 0.34 : 0.16);
-            ctx.lineWidth = both ? 1.8 : 1.05;
-            if (!both) ctx.setLineDash([4, 6]);
+            ctx.strokeStyle = both ? "rgba(223, 185, 122, 0.48)" : "rgba(242, 237, 228, 0.14)";
+            ctx.lineWidth = both ? 1.1 : 0.7;
+            if (!both) ctx.setLineDash([3, 5]);
             ctx.beginPath();
             ctx.moveTo(pa.sx, pa.sy);
             ctx.lineTo(pb.sx, pb.sy);
             ctx.stroke();
-
-            // Shimmer pulse travelling along lit edges
-            if (both) {
-                const travel = (t * 0.35 + edge.a.id * 0.17) % 1;
-                const px = pa.sx + (pb.sx - pa.sx) * travel;
-                const py = pa.sy + (pb.sy - pa.sy) * travel;
-                ctx.globalAlpha = 0.85;
-                ctx.drawImage(this.sprites.gold, px - 8, py - 8, 16, 16);
-            }
             ctx.restore();
         }
 
-        // 7b. Subtle PRITHA star-letter constellation above the Crown
+        // PRITHA celestial star-calligraphy above Crown
         if (this.nameGlyphs.length > 0) {
             ctx.save();
             for (const letter of this.nameGlyphs) {
                 for (const stroke of letter.strokes) {
                     const pts = stroke.map(pt => this._project(pt.x, pt.y, pt.z, camYaw, camPitch, focal)).filter(Boolean);
                     if (pts.length < 2) continue;
-                    ctx.strokeStyle = "rgba(255, 224, 178, 0.3)";
-                    ctx.lineWidth = 1.1;
+                    ctx.strokeStyle = "rgba(223, 185, 122, 0.22)";
+                    ctx.lineWidth = 0.8;
                     ctx.beginPath();
                     pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy));
                     ctx.stroke();
                     for (const p of pts) {
-                        ctx.globalAlpha = 0.88;
-                        ctx.drawImage(this.sprites.gold, p.sx - 6, p.sy - 6, 12, 12);
+                        ctx.fillStyle = "rgba(242, 237, 228, 0.75)";
+                        ctx.beginPath();
+                        ctx.arc(p.sx, p.sy, 1.4, 0, Math.PI * 2);
+                        ctx.fill();
                     }
                 }
             }
             ctx.restore();
         }
 
-        // 8. Draw interactive stars (Signature vs Whisper)
+        // 9. Draw interactive 23 stars (crisp pinpoint cores + subtle diffraction spikes)
         for (const item of this.projectedStars) {
             const { star, sx, sy, scale } = item;
             const isSignature = star.type === "signature";
@@ -780,79 +757,61 @@ export class Sky3DEngine {
             const isVisited = !isSealed && this.visitedIds.has(star.id);
             const isHovered = this.hoveredStar && this.hoveredStar.id === star.id;
             const isFocused = this.focusedStarId === star.id;
-            const pulse = 1 + Math.sin(t * 2.6 + star.pulsePhase) * 0.14 + energy.bass * 0.25;
+            const pulse = 1 + Math.sin(t * 2.2 + star.pulsePhase) * 0.12 + energy.bass * 0.14;
 
-            const baseSize = isSignature ? (isSealed ? 22 : 28) : (isSealed ? 11 : 14);
-            const glowRadius = baseSize * Math.min(1.5, Math.max(0.75, scale * 0.65)) * pulse * (isHovered ? 1.35 : 1);
+            const haloSize = (isSignature ? 16 : 9) * Math.min(1.4, Math.max(0.75, scale * 0.6)) * pulse * (isHovered ? 1.25 : 1);
+            const sprite = isSealed ? this.sprites.ivory : this.sprites.brass;
 
-            const sprite = isSealed
-                ? this.sprites.lavender
-                : (star.constellationId === "crown-23"
-                    ? this.sprites.gold
-                    : (star.constellationId === "seed-of-22" ? this.sprites.rose : this.sprites.white));
+            ctx.globalAlpha = isSealed ? (isHovered ? 0.6 : 0.28) : (isVisited ? 0.92 : 0.78);
+            ctx.drawImage(sprite, sx - haloSize, sy - haloSize, haloSize * 2, haloSize * 2);
 
-            ctx.globalAlpha = isSealed ? (isHovered ? 0.85 : 0.48) : (isVisited ? 1 : 0.92);
-            ctx.drawImage(sprite, sx - glowRadius, sy - glowRadius, glowRadius * 2, glowRadius * 2);
+            // Pinpoint luminous core
+            ctx.globalCompositeOperation = "source-over";
+            ctx.fillStyle = isSealed ? "rgba(210, 214, 228, 0.68)" : "#fffbf2";
+            ctx.beginPath();
+            ctx.arc(sx, sy, isSignature ? 2.5 : 1.7, 0, Math.PI * 2);
+            ctx.fill();
 
-            // Signature stars get an orbital ring & diamond cross-flare
             if (isSignature) {
                 ctx.save();
-                ctx.strokeStyle = isSealed ? "rgba(205, 180, 219, 0.7)" : star.color;
-                ctx.globalAlpha = isSealed ? 0.35 : (isHovered || isFocused ? 0.9 : (isVisited ? 0.65 : 0.38));
-                ctx.lineWidth = isHovered ? 1.8 : 1.1;
-                if (isSealed) ctx.setLineDash([3, 4]);
+                ctx.strokeStyle = isSealed ? "rgba(210, 214, 228, 0.28)" : "rgba(223, 185, 122, 0.55)";
+                ctx.lineWidth = isHovered || isFocused ? 1.2 : 0.8;
+                if (isSealed) ctx.setLineDash([2, 3]);
                 ctx.beginPath();
-                ctx.arc(sx, sy, glowRadius * 0.62, 0, Math.PI * 2);
+                ctx.arc(sx, sy, haloSize * 0.65, 0, Math.PI * 2);
                 ctx.stroke();
 
                 if (!isSealed) {
-                    // 4-point celestial cross flare
-                    ctx.strokeStyle = "rgba(255,255,255,0.85)";
-                    ctx.lineWidth = 1.2;
-                    const flare = glowRadius * 0.55;
+                    const spike = haloSize * 0.7;
+                    ctx.strokeStyle = "rgba(255, 250, 240, 0.45)";
+                    ctx.lineWidth = 0.75;
                     ctx.beginPath();
-                    ctx.moveTo(sx - flare, sy);
-                    ctx.lineTo(sx + flare, sy);
-                    ctx.moveTo(sx, sy - flare);
-                    ctx.lineTo(sx, sy + flare);
+                    ctx.moveTo(sx - spike, sy);
+                    ctx.lineTo(sx + spike, sy);
+                    ctx.moveTo(sx, sy - spike);
+                    ctx.lineTo(sx, sy + spike);
                     ctx.stroke();
                 }
                 ctx.restore();
-            } else if (!isVisited && !isSealed) {
-                // Tiny unvisited indicator ring for whisper stars
-                ctx.save();
-                ctx.strokeStyle = "rgba(255, 224, 155, 0.5)";
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.arc(sx, sy, glowRadius * 0.72, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.restore();
             }
 
-            // Star label on Signature stars or hovered Whisper stars (spoiler-free when sealed)
             if (isSignature || isHovered || isFocused) {
                 ctx.save();
-                ctx.globalCompositeOperation = "source-over";
-                ctx.font = isSignature ? "500 12px 'Plus Jakarta Sans', system-ui, sans-serif" : "500 11px 'Plus Jakarta Sans', system-ui, sans-serif";
+                ctx.font = "400 10px 'JetBrains Mono', ui-monospace, monospace";
                 ctx.textAlign = "center";
                 ctx.fillStyle = isSealed
-                    ? "rgba(218, 200, 240, 0.78)"
-                    : (isVisited ? "rgba(255, 232, 186, 0.95)" : "rgba(255, 255, 255, 0.9)");
-                ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
-                ctx.shadowBlur = 8;
+                    ? "rgba(200, 204, 218, 0.52)"
+                    : (isVisited ? "rgba(223, 185, 122, 0.92)" : "rgba(242, 237, 228, 0.86)");
                 const labelText = isSealed
-                    ? (isSignature ? "🔒 Unlocks Dec 22" : "✧ Secret • Dec 22")
-                    : ((isVisited ? "✦ " : "✧ ") + star.title);
-                ctx.fillText(
-                    labelText,
-                    sx,
-                    sy + glowRadius * 0.95 + 12
-                );
+                    ? (isSignature ? "DEC 22" : "DEC 22")
+                    : `${String(star.id).padStart(2, "0")} · ${star.title.toUpperCase()}`;
+                ctx.fillText(labelText, sx, sy + haloSize * 0.9 + 14);
                 ctx.restore();
             }
+            ctx.globalCompositeOperation = "lighter";
         }
 
-        // 9. Burst particles & Fireworks
+        // 10. Burst particles & Fireworks
         for (const b of this.burstParticles) {
             const p = this._project(b.x, b.y, b.z, camYaw, camPitch, focal);
             if (!p) continue;
@@ -860,7 +819,7 @@ export class Sky3DEngine {
             ctx.fillStyle = b.color;
             ctx.globalAlpha = alpha;
             ctx.beginPath();
-            ctx.arc(p.sx, p.sy, b.size * Math.min(1.5, p.scale * 0.7), 0, Math.PI * 2);
+            ctx.arc(p.sx, p.sy, b.size * Math.min(1.4, p.scale * 0.65), 0, Math.PI * 2);
             ctx.fill();
         }
 
@@ -869,14 +828,15 @@ export class Sky3DEngine {
             if (!p) continue;
             const alpha = Math.max(0, 1 - f.life / f.maxLife);
             ctx.globalAlpha = alpha;
-            const r = f.size * Math.min(1.6, p.scale * 0.75) * 3.2;
-            ctx.drawImage(this.sprites.gold, p.sx - r, p.sy - r, r * 2, r * 2);
+            const r = f.size * Math.min(1.5, p.scale * 0.7) * 2.5;
+            ctx.drawImage(this.sprites.brass, p.sx - r, p.sy - r, r * 2, r * 2);
             ctx.fillStyle = f.color;
             ctx.beginPath();
-            ctx.arc(p.sx, p.sy, f.size * 0.75, 0, Math.PI * 2);
+            ctx.arc(p.sx, p.sy, f.size * 0.65, 0, Math.PI * 2);
             ctx.fill();
         }
 
+        ctx.restore();
         ctx.restore();
     }
 }

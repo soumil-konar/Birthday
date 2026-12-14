@@ -1,8 +1,8 @@
 /**
- * Interactive 23-Candles Celestial Birthday Cake
- * - 3-tier starry midnight-gold birthday cake with 23 flickering candles
- * - Responds in real time to microphone windLevel / blowProgress
- * - Emits smoke curls when extinguished and triggers finale fireworks
+ * Twenty-Three Real-Flame Candles in Nocturnal Darkness
+ * - Replaces cartoon vector shapes with 23 fine incandescent candle flames
+ *   arranged in two quiet arcs over an obsidian-and-brass silhouette.
+ * - Responds realistically to mic breath or hold input with smoke wisps.
  */
 
 export class BirthdayCakeCanvas {
@@ -12,7 +12,7 @@ export class BirthdayCakeCanvas {
         this.onExtinguished = onExtinguished;
 
         this.width = 340;
-        this.height = 290;
+        this.height = 280;
         this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
         this.windLevel = 0;
@@ -22,33 +22,31 @@ export class BirthdayCakeCanvas {
 
         this.candles = this._createCandles();
         this.smoke = [];
-        this.sparks = [];
+        this.embers = [];
         this.resize();
     }
 
     _createCandles() {
         const list = [];
-        // Top tier: 7 candles, middle tier: 8 candles, bottom crown: 8 candles = 23 candles!
+        // Back arc: 11 candles, Front arc: 12 candles = 23 candles
         const rows = [
-            { count: 7, y: 102, spread: 86 },
-            { count: 8, y: 146, spread: 132 },
-            { count: 8, y: 194, spread: 178 }
+            { count: 11, y: 126, spread: 164, height: 34 },
+            { count: 12, y: 174, spread: 210, height: 38 }
         ];
         let idx = 0;
-        rows.forEach((row, rIdx) => {
+        rows.forEach((row) => {
             for (let i = 0; i < row.count; i++) {
                 const frac = row.count === 1 ? 0.5 : i / (row.count - 1);
                 const x = 170 + (frac - 0.5) * row.spread;
-                const arcY = row.y + Math.sin(frac * Math.PI) * 5;
+                const arcY = row.y + Math.sin(frac * Math.PI) * 14;
                 list.push({
                     id: idx++,
                     x,
                     y: arcY,
-                    height: 22 - rIdx * 1.5,
+                    height: row.height,
                     lit: true,
-                    threshold: 0.12 + (idx / 23) * 0.85,
-                    phase: Math.random() * Math.PI * 2,
-                    color: idx % 2 === 0 ? "#ffd9a0" : "#ff8fab"
+                    threshold: 0.1 + (idx / 23) * 0.86,
+                    phase: Math.random() * Math.PI * 2
                 });
             }
         });
@@ -89,17 +87,16 @@ export class BirthdayCakeCanvas {
                 this._emitSmoke(c.x, c.y - c.height - 6);
             }
         });
-        // Gold sparks burst around the cake
-        for (let i = 0; i < 42; i++) {
+        for (let i = 0; i < 28; i++) {
             const ang = Math.random() * Math.PI * 2;
-            const spd = 1 + Math.random() * 3.5;
-            this.sparks.push({
-                x: 170 + (Math.random() - 0.5) * 140,
-                y: 120 + (Math.random() - 0.5) * 60,
+            const spd = 0.8 + Math.random() * 2.4;
+            this.embers.push({
+                x: 170 + (Math.random() - 0.5) * 180,
+                y: 120 + (Math.random() - 0.5) * 50,
                 vx: Math.cos(ang) * spd,
-                vy: Math.sin(ang) * spd - 1.5,
+                vy: Math.sin(ang) * spd - 1.2,
                 life: 0,
-                maxLife: 50 + Math.random() * 35
+                maxLife: 45 + Math.random() * 30
             });
         }
         this.onExtinguished?.();
@@ -115,13 +112,13 @@ export class BirthdayCakeCanvas {
     _emitSmoke(x, y) {
         for (let i = 0; i < 6; i++) {
             this.smoke.push({
-                x: x + (Math.random() - 0.5) * 4,
+                x: x + (Math.random() - 0.5) * 3,
                 y,
-                vx: (Math.random() - 0.5) * 0.4 + 0.15,
-                vy: -(0.6 + Math.random() * 0.7),
-                r: 2 + Math.random() * 3,
+                vx: (Math.random() - 0.5) * 0.35 + 0.12,
+                vy: -(0.55 + Math.random() * 0.6),
+                r: 1.5 + Math.random() * 2.5,
                 life: 0,
-                maxLife: 55 + Math.random() * 35
+                maxLife: 60 + Math.random() * 35
             });
         }
     }
@@ -144,132 +141,109 @@ export class BirthdayCakeCanvas {
 
     _render(t) {
         const ctx = this.ctx;
-        ctx.clearRect(0, 0, this.width, this.height);
+        ctx.fillStyle = "#06070c";
+        ctx.fillRect(0, 0, this.width, this.height);
 
-        // Soft ambient candlelight glow behind cake
         const litCount = this.candles.filter(c => c.lit).length;
         if (litCount > 0) {
-            const glow = ctx.createRadialGradient(170, 125, 10, 170, 125, 155);
-            const intensity = (litCount / 23) * (0.28 + Math.sin(t * 5) * 0.03);
-            glow.addColorStop(0, `rgba(255, 200, 115, ${intensity})`);
-            glow.addColorStop(0.55, `rgba(255, 130, 165, ${intensity * 0.45})`);
+            const glow = ctx.createRadialGradient(170, 128, 8, 170, 128, 170);
+            const intensity = (litCount / 23) * (0.2 + Math.sin(t * 4.5) * 0.02);
+            glow.addColorStop(0, `rgba(223, 185, 122, ${intensity})`);
+            glow.addColorStop(0.55, `rgba(180, 110, 62, ${intensity * 0.35})`);
             glow.addColorStop(1, "rgba(0, 0, 0, 0)");
             ctx.fillStyle = glow;
             ctx.fillRect(0, 0, this.width, this.height);
         }
 
-        // Cake pedestal plate
-        ctx.fillStyle = "rgba(255, 224, 160, 0.22)";
+        // Minimal obsidian & hairline brass plinth
+        ctx.strokeStyle = "rgba(223, 185, 122, 0.35)";
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.ellipse(170, 250, 132, 16, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(255, 224, 160, 0.55)";
-        ctx.lineWidth = 1.5;
+        ctx.ellipse(170, 212, 128, 22, 0, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Cake Tiers (bottom -> middle -> top)
-        const tiers = [
-            { x: 64, y: 196, w: 212, h: 48, topColor: "#33204a", bodyColor: "#241438", trim: "#ffd9a0" },
-            { x: 92, y: 148, w: 156, h: 48, topColor: "#42275c", bodyColor: "#2c1844", trim: "#ff8fab" },
-            { x: 118, y: 102, w: 104, h: 46, topColor: "#543072", bodyColor: "#361e52", trim: "#ffd9a0" }
-        ];
+        ctx.fillStyle = "#0b0c13";
+        ctx.beginPath();
+        ctx.ellipse(170, 212, 127, 21, 0, 0, Math.PI * 2);
+        ctx.fill();
 
-        tiers.forEach(tier => {
-            // Tier body
-            const grad = ctx.createLinearGradient(tier.x, tier.y, tier.x + tier.w, tier.y);
-            grad.addColorStop(0, tier.bodyColor);
-            grad.addColorStop(0.5, tier.topColor);
-            grad.addColorStop(1, tier.bodyColor);
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.roundRect(tier.x, tier.y, tier.w, tier.h, [10, 10, 14, 14]);
-            ctx.fill();
-
-            // Frosting gold/rose rim
-            ctx.strokeStyle = tier.trim;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(tier.x + 6, tier.y + 8);
-            for (let sx = tier.x + 6; sx <= tier.x + tier.w - 6; sx += 14) {
-                ctx.quadraticCurveTo(sx + 7, tier.y + 18, Math.min(tier.x + tier.w - 6, sx + 14), tier.y + 8);
-            }
-            ctx.stroke();
-        });
-
-        // Glowing "23" crest on the top tier
-        ctx.save();
-        ctx.font = "700 22px 'Cormorant Garamond', Georgia, serif";
+        ctx.font = "500 13px 'JetBrains Mono', monospace";
         ctx.textAlign = "center";
-        ctx.fillStyle = "#ffe5ad";
-        ctx.shadowColor = "rgba(255, 214, 138, 0.8)";
-        ctx.shadowBlur = 10;
-        ctx.fillText("23", 170, 135);
-        ctx.restore();
+        ctx.fillStyle = "rgba(223, 185, 122, 0.55)";
+        ctx.fillText("X X I I I", 170, 250);
 
-        // Draw 23 candles
+        // 23 thin ivory wax candles & realistic incandescent flames
         for (const c of this.candles) {
-            // Candle stick
-            ctx.fillStyle = c.color;
-            ctx.beginPath();
-            ctx.roundRect(c.x - 2.3, c.y - c.height, 4.6, c.height, 2);
-            ctx.fill();
+            ctx.fillStyle = "#e8dfd1";
+            ctx.fillRect(c.x - 1.5, c.y - c.height, 3, c.height);
+
+            // Subtle shadow side on candle
+            ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+            ctx.fillRect(c.x, c.y - c.height, 1.5, c.height);
 
             // Wick
-            ctx.strokeStyle = "#221";
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = "#3a3430";
+            ctx.lineWidth = 0.9;
             ctx.beginPath();
             ctx.moveTo(c.x, c.y - c.height);
             ctx.lineTo(c.x, c.y - c.height - 3.5);
             ctx.stroke();
 
             if (c.lit) {
-                const sway = Math.sin(t * (9 + this.windLevel * 18) + c.phase) * (1.2 + this.windLevel * 6.5) + this.windLevel * 4.5;
+                const sway = Math.sin(t * (8 + this.windLevel * 16) + c.phase) * (0.9 + this.windLevel * 5.8) + this.windLevel * 4;
                 const fx = c.x + sway;
-                const fy = c.y - c.height - 9;
+                const fy = c.y - c.height - 10;
 
-                // Outer flame aura
-                const aura = ctx.createRadialGradient(fx, fy, 0, fx, fy, 11);
-                aura.addColorStop(0, "rgba(255, 240, 175, 0.85)");
-                aura.addColorStop(1, "rgba(255, 135, 70, 0)");
+                // Soft warm candle halo
+                const aura = ctx.createRadialGradient(fx, fy, 0, fx, fy, 15);
+                aura.addColorStop(0, "rgba(255, 226, 158, 0.55)");
+                aura.addColorStop(0.5, "rgba(223, 155, 78, 0.16)");
+                aura.addColorStop(1, "rgba(0, 0, 0, 0)");
                 ctx.fillStyle = aura;
                 ctx.beginPath();
-                ctx.arc(fx, fy, 11, 0, Math.PI * 2);
+                ctx.arc(fx, fy, 15, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Flame tear
-                ctx.fillStyle = "#fff6cc";
+                // Amber outer flame tear
+                ctx.fillStyle = "#f2b866";
                 ctx.beginPath();
                 ctx.moveTo(c.x, c.y - c.height - 3);
-                ctx.quadraticCurveTo(fx - 3.5, fy, fx, fy - 6);
-                ctx.quadraticCurveTo(fx + 3.5, fy, c.x, c.y - c.height - 3);
+                ctx.quadraticCurveTo(fx - 3, fy, fx, fy - 7);
+                ctx.quadraticCurveTo(fx + 3, fy, c.x, c.y - c.height - 3);
+                ctx.fill();
+
+                // Bright incandescent core
+                ctx.fillStyle = "#fff9eb";
+                ctx.beginPath();
+                ctx.ellipse(c.x + sway * 0.45, c.y - c.height - 7, 1.2, 3.2, sway * 0.08, 0, Math.PI * 2);
                 ctx.fill();
             }
         }
 
-        // Smoke particles
+        // Smoke wisps
         this.smoke = this.smoke.filter(s => {
             s.life++;
-            s.x += s.vx + Math.sin(t * 4 + s.y * 0.1) * 0.25;
+            s.x += s.vx + Math.sin(t * 3.5 + s.y * 0.1) * 0.22;
             s.y += s.vy;
-            s.r += 0.08;
-            const alpha = Math.max(0, (1 - s.life / s.maxLife) * 0.35);
-            ctx.fillStyle = `rgba(215, 215, 235, ${alpha})`;
+            s.r += 0.06;
+            const alpha = Math.max(0, (1 - s.life / s.maxLife) * 0.3);
+            ctx.fillStyle = `rgba(215, 212, 206, ${alpha})`;
             ctx.beginPath();
             ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
             ctx.fill();
             return s.life < s.maxLife;
         });
 
-        // Gold celebration sparks
-        this.sparks = this.sparks.filter(sp => {
+        // Embers on extinguish
+        this.embers = this.embers.filter(sp => {
             sp.life++;
             sp.x += sp.vx;
             sp.y += sp.vy;
-            sp.vy += 0.05;
+            sp.vy += 0.04;
             const alpha = Math.max(0, 1 - sp.life / sp.maxLife);
-            ctx.fillStyle = `rgba(255, 224, 150, ${alpha})`;
+            ctx.fillStyle = `rgba(223, 185, 122, ${alpha})`;
             ctx.beginPath();
-            ctx.arc(sp.x, sp.y, 2.2, 0, Math.PI * 2);
+            ctx.arc(sp.x, sp.y, 1.4, 0, Math.PI * 2);
             ctx.fill();
             return sp.life < sp.maxLife;
         });
