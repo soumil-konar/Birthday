@@ -318,6 +318,14 @@
         function checkPassword() {
             const input = document.getElementById("passInput").value.toLowerCase().trim();
             const errorMsg = document.getElementById("errorMsg");
+            if (["23", "twenty three", "happy 23", "pritha 23", "constellations"].includes(input) && window.EasterEgg23) {
+                errorMsg.style.display = "none";
+                window.EasterEgg23.openPortal(
+                    "Secret Key Found: 23 ✦",
+                    "The Gatekeeper remembers! That's the password to next year's starry sky. Ready to jump straight into your 23rd birthday?"
+                );
+                return;
+            }
             let isCorrect = false;
             
             if (currentPathId === 1) {
@@ -355,6 +363,7 @@
     </audio>
     <script src="music/music.js">
     </script>
+    <script src="easter-egg-23.js"></script>
 
 </body>
 </html>

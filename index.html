@@ -196,7 +196,9 @@
                 state.isRedirecting = true;
                 
                 // --- REDIRECT LOGIC ---
+                const stay22 = new URLSearchParams(window.location.search).get('stay22') === '1';
                 setTimeout(() => {
+                    if (window.__ee23PortalOpened) return;
                     // --- FORCE SAVE MUSIC TIME ---
                     // This ensures the song picks up EXACTLY where it left off
                     const audio = document.getElementById('bg-music');
@@ -204,10 +206,14 @@
                         localStorage.setItem('birthday_song_time', audio.currentTime);
                         localStorage.setItem('birthday_song_playing', 'true');
                     }
-                    
-                    // Go to next page
-                    window.location.href = 'landing.html'; 
-                }, 5000);
+
+                    // Disconnect old 22nd landing.html and transition straight into 23rd Birthday
+                    if (!stay22 && window.EasterEgg23 && window.EasterEgg23.runTreeTo23Transition) {
+                        window.EasterEgg23.runTreeTo23Transition();
+                    } else {
+                        window.location.href = 'landing.html';
+                    }
+                }, stay22 ? 4000 : 3000);
             }
             return;
         }
@@ -345,6 +351,7 @@
     <source src="music/background.mp3" type="audio/mpeg">
 </audio>
 <script src="music/music.js"></script>
+<script src="easter-egg-23.js"></script>
 
 </body>
 </html>
