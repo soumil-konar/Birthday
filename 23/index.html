@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#04030c">
+    <title>For Pritha — 23 Constellations of Us</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Fullscreen 3D Celestial Canvas -->
+    <canvas id="sky-canvas" aria-label="Interactive 3D night sky of 23 constellations"></canvas>
+
+    <!-- Prologue / Ignition Overlay -->
+    <section id="prologue" class="prologue" aria-label="Birthday sky entrance">
+        <div class="prologue-inner">
+            <div id="from-22-badge" class="from-22-badge hidden">
+                ✦ Carried over from Chapter 22
+            </div>
+            <p class="eyebrow" id="prologue-eyebrow">CHAPTER XXIII • DECEMBER 22, 2026</p>
+            <h1 class="prologue-title" id="prologue-title">23 Constellations of Us</h1>
+            <p class="prologue-subtitle" id="prologue-subtitle">
+                Last year, a single heart grew a tree. Tonight, every petal becomes a star.
+            </p>
+
+            <!-- Countdown Astrolabe (shown only if countdownEnabled or ?lock=1 and before target date) -->
+            <div id="countdown-panel" class="countdown-panel hidden">
+                <p class="countdown-caption">Your 23rd sky aligns in</p>
+                <div class="countdown-grid">
+                    <div class="cd-box"><span id="cd-days">00</span><small>Days</small></div>
+                    <div class="cd-box"><span id="cd-hours">00</span><small>Hours</small></div>
+                    <div class="cd-box"><span id="cd-mins">00</span><small>Mins</small></div>
+                    <div class="cd-box"><span id="cd-secs">00</span><small>Secs</small></div>
+                </div>
+            </div>
+
+            <!-- Central Pulsing 23rd Star Ignition Orb -->
+            <button id="ignite-btn" class="ignite-orb" type="button" aria-label="Ignite the 23rd Sky">
+                <span class="orb-ring orb-ring-outer"></span>
+                <span class="orb-ring orb-ring-inner"></span>
+                <span class="orb-core">23</span>
+            </button>
+
+            <button id="ignite-cta" class="primary-pill-btn" type="button">
+                Ignite the 23rd Sky ✨
+            </button>
+            <p class="sound-note" id="sound-note">Tap to enter • Best with sound on</p>
+        </div>
+    </section>
+
+    <!-- Main HUD (visible after ignition) -->
+    <header id="hud-top" class="hud-top hidden">
+        <div class="hud-brand">
+            <div class="brand-badge">Pritha • XXIII</div>
+            <div class="progress-pill" id="progress-pill">
+                <span class="progress-dot"></span>
+                <span id="progress-text">0 / 23 Stars</span>
+            </div>
+            <div class="orbit-pill hidden" id="orbit-pill"></div>
+        </div>
+
+        <div class="hud-actions">
+            <button id="timeline-quick-btn" class="hud-btn" type="button" title="365 Days • 36 Photos">
+                📸 <span class="btn-label">365 Days</span>
+            </button>
+            <button id="lantern-mode-btn" class="hud-btn" type="button" title="Tap anywhere in the sky to release lanterns">
+                🏮 <span class="btn-label">Lanterns</span>
+            </button>
+            <button id="atlas-btn" class="hud-btn" type="button" title="View all 23 stars">
+                ✦ <span class="btn-label">Atlas</span>
+            </button>
+            <button id="audio-btn" class="hud-btn audio-btn" type="button" aria-label="Toggle music">
+                <span class="eq-bars" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i>
+                </span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hover / Lantern Hint Banner -->
+    <div id="sky-hint" class="sky-hint hidden">
+        Drag to gaze across the sky • Tap any glowing star
+    </div>
+
+    <!-- Whisper Star Floating Card -->
+    <aside id="whisper-card" class="whisper-card hidden" aria-live="polite">
+        <div class="whisper-meta">
+            <span id="whisper-tag" class="whisper-tag">Memory</span>
+            <button id="whisper-close" class="icon-close-sm" type="button" aria-label="Dismiss whisper">✕</button>
+        </div>
+        <h3 id="whisper-title"></h3>
+        <p id="whisper-body"></p>
+        <div class="whisper-footer">
+            <button id="whisper-next" class="text-action-btn" type="button">Next Star →</button>
+        </div>
+    </aside>
+
+    <!-- Bottom Constellation Dock & Guided Navigator -->
+    <nav id="hud-bottom" class="hud-bottom hidden" aria-label="Constellation navigation">
+        <div id="constellation-tabs" class="constellation-tabs"></div>
+        <div class="guide-row">
+            <button id="next-star-btn" class="guide-btn" type="button">
+                Fly to First Star ✨
+            </button>
+            <button id="crown-shortcut-btn" class="crown-btn" type="button" title="Jump to Finale">
+                🎂 Finale
+            </button>
+        </div>
+    </nav>
+
+    <!-- Star Atlas Drawer (All 5 Constellations & 23 Stars) -->
+    <aside id="atlas-drawer" class="atlas-drawer hidden" aria-label="Constellation Atlas">
+        <div class="atlas-header">
+            <div>
+                <p class="eyebrow">SKY INDEX</p>
+                <h2>23 Constellations of Us</h2>
+            </div>
+            <button id="atlas-close" class="icon-close" type="button" aria-label="Close Atlas">✕</button>
+        </div>
+        <div id="atlas-milestones" class="atlas-milestones"></div>
+        <div id="atlas-list" class="atlas-list"></div>
+        <div class="atlas-footer">
+            <a id="archive-22-link" class="archive-link" href="#">↩ Revisit Chapter 22 Website</a>
+        </div>
+    </aside>
+
+    <!-- Signature Star Experience Modal -->
+    <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-shell">
+            <button id="modal-close" class="icon-close modal-close-pos" type="button" aria-label="Close card">✕</button>
+            <div class="modal-header">
+                <span id="modal-tag" class="modal-tag"></span>
+                <h2 id="modal-title"></h2>
+            </div>
+            <div id="modal-body" class="modal-body"></div>
+            <div id="modal-footer" class="modal-footer"></div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
