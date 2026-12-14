@@ -42,6 +42,7 @@ export class Sky3DEngine {
 
         this.bgStars = [];
         this.motes = [];
+        this.petals = [];
         this.shootingStars = [];
         this.lanterns = [];
         this.fireworks = [];
@@ -75,9 +76,10 @@ export class Sky3DEngine {
 
     _buildSprites() {
         const specs = {
-            brass: ["rgba(255,244,224,0.95)", "rgba(223,185,122,0.34)", "rgba(223,185,122,0)"],
-            ivory: ["rgba(255,252,246,0.95)", "rgba(218,224,238,0.28)", "rgba(218,224,238,0)"],
-            lantern: ["rgba(255,238,198,0.95)", "rgba(232,168,94,0.38)", "rgba(212,120,62,0)"]
+            brass: ["rgba(255,246,228,0.98)", "rgba(245,207,149,0.44)", "rgba(242,167,184,0)"],
+            ivory: ["rgba(255,252,248,0.96)", "rgba(228,232,244,0.34)", "rgba(218,224,238,0)"],
+            rose: ["rgba(255,242,246,0.96)", "rgba(242,167,184,0.42)", "rgba(242,167,184,0)"],
+            lantern: ["rgba(255,238,198,0.96)", "rgba(240,174,104,0.44)", "rgba(218,122,74,0)"]
         };
         Object.entries(specs).forEach(([key, stops]) => {
             const c = document.createElement("canvas");
@@ -147,9 +149,10 @@ export class Sky3DEngine {
             this.meridianRings.push(ring);
         });
 
-        // 4. Warm tungsten floating motes (evoking fairy lights from puzzle.jpg)
+        // 4. Warm tungsten floating motes & rising rose petals (from your 22nd heart tree)
         for (let i = 0; i < 28; i++) {
             this.motes.push(this._makeMote(true));
+            this.petals.push(this._makePetal(true));
         }
 
         // 5. Interactive 23 stars from config
@@ -228,6 +231,28 @@ export class Sky3DEngine {
             swayFreq: 0.7 + Math.random() * 1.2,
             swayAmp: 0.012 + Math.random() * 0.02,
             size: 1.4 + Math.random() * 1.8,
+            phase: Math.random() * Math.PI * 2
+        };
+    }
+
+    _makePetal(randomHeight = false) {
+        const roseTints = [
+            "rgba(242, 167, 184, 0.72)",
+            "rgba(247, 194, 206, 0.65)",
+            "rgba(235, 146, 168, 0.62)",
+            "rgba(248, 214, 186, 0.58)"
+        ];
+        return {
+            yaw: (Math.random() - 0.5) * Math.PI * 2,
+            pitch: randomHeight ? (-0.52 + Math.random() * 1.15) : -0.58,
+            dist: 250 + Math.random() * 230,
+            vy: 0.024 + Math.random() * 0.032,
+            swayFreq: 0.8 + Math.random() * 1.1,
+            swayAmp: 0.02 + Math.random() * 0.025,
+            rot: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.9,
+            size: 2.8 + Math.random() * 2.4,
+            color: roseTints[Math.floor(Math.random() * roseTints.length)],
             phase: Math.random() * Math.PI * 2
         };
     }
@@ -519,6 +544,16 @@ export class Sky3DEngine {
             }
         }
 
+        for (let i = 0; i < this.petals.length; i++) {
+            const pt = this.petals[i];
+            pt.pitch += pt.vy * dt;
+            pt.yaw += Math.sin(t * pt.swayFreq + pt.phase) * pt.swayAmp * dt;
+            pt.rot += pt.rotSpeed * dt;
+            if (pt.pitch > 0.76) {
+                this.petals[i] = this._makePetal(false);
+            }
+        }
+
         if (this.ignited && Math.random() < dt * 0.14) {
             this.spawnShootingStar();
         }
@@ -574,11 +609,11 @@ export class Sky3DEngine {
         const h = this.height;
         const energy = this.audio ? this.audio.getAudioEnergy() : { bass: 0.2, mid: 0.2, energy: 0.2 };
 
-        // 1. Rich deep-twilight observatory sky (inspired by puzzle.jpg rooftop sky)
+        // 1. Rich warm twilight sky (evoking rooftop dusk & rose starlight)
         const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
-        skyGrad.addColorStop(0, "#090f1f");
-        skyGrad.addColorStop(0.55, "#111b33");
-        skyGrad.addColorStop(1, "#1e2944");
+        skyGrad.addColorStop(0, "#0b1121");
+        skyGrad.addColorStop(0.55, "#14203b");
+        skyGrad.addColorStop(1, "#222e4f");
         ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, w, h);
 
@@ -647,7 +682,7 @@ export class Sky3DEngine {
         }
         ctx.globalAlpha = 1;
 
-        // 5. Warm tungsten bokeh motes rising softly
+        // 5. Warm tungsten bokeh motes & 22nd heart-tree petals rising softly
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
         for (const m of this.motes) {
@@ -659,6 +694,26 @@ export class Sky3DEngine {
             ctx.globalAlpha = 0.28 * fade;
             ctx.drawImage(this.sprites.brass, p.sx - sz, p.sy - sz, sz * 2, sz * 2);
         }
+
+        ctx.globalCompositeOperation = "source-over";
+        for (const pt of this.petals) {
+            const wp = this._sphericalToWorld(pt.yaw, pt.pitch, pt.dist);
+            const p = this._project(wp.x, wp.y, wp.z, camYaw, camPitch, focal);
+            if (!p || p.sx < -20 || p.sx > w + 20 || p.sy < -20 || p.sy > h + 20) continue;
+            const fade = Math.max(0, Math.min(1, (0.76 - pt.pitch) * 2.5));
+            const rx = pt.size * Math.min(1.35, p.scale * 0.65);
+            const ry = rx * 0.62;
+            ctx.save();
+            ctx.translate(p.sx, p.sy);
+            ctx.rotate(pt.rot);
+            ctx.globalAlpha = 0.55 * fade;
+            ctx.fillStyle = pt.color;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+        ctx.globalCompositeOperation = "lighter";
 
         // 6. Shooting stars (crisp hairline streak)
         for (const st of this.shootingStars) {
@@ -839,15 +894,15 @@ export class Sky3DEngine {
 
             if (isSignature || isHovered || isFocused) {
                 ctx.save();
-                ctx.font = "400 10.5px 'JetBrains Mono', ui-monospace, monospace";
+                ctx.font = "500 11.5px 'Inter', system-ui, sans-serif";
                 ctx.textAlign = "center";
                 ctx.fillStyle = isSealed
-                    ? "rgba(218, 222, 236, 0.68)"
-                    : (isVisited ? "rgba(235, 200, 138, 0.98)" : "rgba(244, 239, 230, 0.92)");
+                    ? "rgba(235, 224, 232, 0.74)"
+                    : (isVisited ? "rgba(245, 207, 149, 0.98)" : "rgba(255, 245, 238, 0.94)");
                 const labelText = isSealed
-                    ? "DEC 22"
-                    : `${String(star.id).padStart(2, "0")} · ${star.title.toUpperCase()}`;
-                ctx.fillText(labelText, sx, sy + haloSize * 0.9 + 14);
+                    ? "Opens Dec 22"
+                    : star.title;
+                ctx.fillText(labelText, sx, sy + haloSize * 0.9 + 15);
                 ctx.restore();
             }
             ctx.globalCompositeOperation = "lighter";

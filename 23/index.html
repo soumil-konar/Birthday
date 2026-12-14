@@ -4,38 +4,36 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#0b1121">
-    <title>Pritha — XXIII</title>
-    <style>html,body{margin:0;background:#0b1121;color:#f4efe6;}</style>
+    <title>For Pritha — 23</title>
+    <style>html,body{margin:0;background:#0b1121;color:#faf5ef;}</style>
     <link rel="preload" href="css/styles.css" as="style">
     <link rel="modulepreload" href="js/app.js">
     <link rel="modulepreload" href="js/sky3d.js">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-    <!-- Fullscreen Celestial Canvas + Subtle Analog Film Grain -->
-    <canvas id="sky-canvas" aria-label="Interactive night sky for Pritha"></canvas>
-    <div class="film-grain" aria-hidden="true"></div>
-    <div class="viewfinder-frame" aria-hidden="true"></div>
+    <!-- Fullscreen 3D Starry Sky Canvas -->
+    <canvas id="sky-canvas" aria-label="Interactive starry sky for Pritha"></canvas>
 
-    <!-- Prologue / Editorial Title Entrance -->
-    <section id="prologue" class="prologue" aria-label="Entrance">
+    <!-- Prologue / Warm Romantic Entrance -->
+    <section id="prologue" class="prologue" aria-label="Birthday sky entrance">
         <div class="prologue-inner">
             <div id="from-22-badge" class="from-22-badge hidden">
-                Chapter XXII · Continued
+                From your 22nd heart tree ♥
             </div>
-            <p class="eyebrow" id="prologue-eyebrow">22 · XII · XXVI — KOLKATA</p>
-            <h1 class="prologue-title" id="prologue-title">Pritha, <em>Twenty-Three</em></h1>
+            <p class="eyebrow" id="prologue-eyebrow">For Pritha · December 22</p>
+            <h1 class="prologue-title" id="prologue-title">23 Stars for <em>You</em></h1>
             <p class="prologue-subtitle" id="prologue-subtitle">
-                Last year, a single heart grew a tree. Tonight, its petals sit among the stars.
+                Last year, a falling heart grew a tree. Tonight, its petals rise into your 23rd sky.
             </p>
 
-            <!-- Tabular Astronomical Countdown -->
+            <!-- Countdown (visible only when countdownEnabled or ?lock=1) -->
             <div id="countdown-panel" class="countdown-panel hidden">
-                <p class="countdown-caption">Until December 22, Midnight</p>
+                <p class="countdown-caption">Until your birthday midnight</p>
                 <div class="countdown-grid">
                     <div class="cd-box"><span id="cd-days">00</span><small>Days</small></div>
                     <div class="cd-box"><span id="cd-hours">00</span><small>Hours</small></div>
@@ -44,50 +42,48 @@
                 </div>
             </div>
 
-            <button id="ignite-btn" class="ignite-orb" type="button" aria-label="Enter sky">
-                <span class="orb-crosshair"></span>
-                <span class="orb-core">XXIII</span>
+            <button id="ignite-btn" class="ignite-orb" type="button" aria-label="Open your 23rd sky">
+                <span class="orb-ring"></span>
+                <span class="orb-core">23</span>
             </button>
 
             <button id="ignite-cta" class="primary-action-btn" type="button">
-                Enter
+                Open Your Sky ♥
             </button>
-            <p class="sound-note" id="sound-note">Sound recommended</p>
+            <p class="sound-note" id="sound-note">Turn your sound on</p>
         </div>
     </section>
 
-    <!-- Minimal Viewfinder Top HUD -->
+    <!-- Clean Romantic Top HUD -->
     <header id="hud-top" class="hud-top hidden">
         <div class="hud-brand">
-            <span class="brand-title">Pritha · XXIII</span>
-            <span class="hud-divider">/</span>
-            <span class="mono-meta" id="progress-text">00 / 23</span>
+            <span class="brand-title">Pritha · 23</span>
+            <span class="progress-badge" id="progress-text">0 / 23</span>
             <span class="orbit-pill hidden" id="orbit-pill"></span>
         </div>
 
-        <nav class="hud-actions" aria-label="Sky tools">
-            <button id="timeline-quick-btn" class="hud-link" type="button" title="365 Days Contact Sheet">
-                365
+        <nav class="hud-actions" aria-label="Sky navigation">
+            <button id="timeline-quick-btn" class="hud-link" type="button">
+                Our Year
             </button>
-            <button id="lantern-mode-btn" class="hud-link" type="button" title="Release sky lanterns">
-                Lantern
+            <button id="lantern-mode-btn" class="hud-link" type="button">
+                Lanterns
             </button>
-            <button id="atlas-btn" class="hud-link" type="button" title="Star index">
-                Index
+            <button id="atlas-btn" class="hud-link" type="button">
+                All Stars
             </button>
-            <button id="audio-btn" class="hud-link audio-btn" type="button" aria-label="Toggle sound">
-                <span id="audio-label">Sound</span>
+            <button id="audio-btn" class="hud-link audio-btn" type="button" aria-label="Toggle music">
+                <span id="audio-label">Music</span>
                 <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
             </button>
         </nav>
     </header>
 
-    <!-- Quiet Contextual Hint -->
     <div id="sky-hint" class="sky-hint hidden">
-        Drag to look around · Tap any lit star
+        Drag to look around the sky · Tap any glowing star
     </div>
 
-    <!-- Whisper Star Editorial Note -->
+    <!-- Whisper Star Love Note -->
     <aside id="whisper-card" class="whisper-card hidden" aria-live="polite">
         <div class="whisper-meta">
             <span id="whisper-tag" class="whisper-tag"></span>
@@ -100,36 +96,36 @@
         </div>
     </aside>
 
-    <!-- Minimal Bottom Constellation Meridian -->
-    <nav id="hud-bottom" class="hud-bottom hidden" aria-label="Constellations">
+    <!-- Bottom Constellation Navigation -->
+    <nav id="hud-bottom" class="hud-bottom hidden" aria-label="Chapters">
         <div id="constellation-tabs" class="constellation-tabs"></div>
         <div class="guide-row">
             <button id="next-star-btn" class="guide-btn" type="button">
-                Begin Tour →
+                Start Here →
             </button>
             <button id="crown-shortcut-btn" class="crown-btn" type="button">
-                Dec 22 Finale
+                Make a Wish
             </button>
         </div>
     </nav>
 
-    <!-- Star Index Drawer -->
-    <aside id="atlas-drawer" class="atlas-drawer hidden" aria-label="Star Index">
+    <!-- All Stars Index Drawer -->
+    <aside id="atlas-drawer" class="atlas-drawer hidden" aria-label="All 23 Stars">
         <div class="atlas-header">
             <div>
-                <p class="eyebrow">PLATE INDEX</p>
-                <h2>Twenty-Three Stars</h2>
+                <p class="eyebrow">23 Stars</p>
+                <h2>Our Sky</h2>
             </div>
-            <button id="atlas-close" class="icon-close" type="button" aria-label="Close Index">×</button>
+            <button id="atlas-close" class="icon-close" type="button" aria-label="Close">×</button>
         </div>
         <div id="atlas-milestones" class="atlas-milestones"></div>
         <div id="atlas-list" class="atlas-list"></div>
         <div class="atlas-footer">
-            <a id="archive-22-link" class="archive-link" href="#">← Return to Chapter XXII</a>
+            <a id="archive-22-link" class="archive-link" href="#">← Revisit Your 22nd Tree</a>
         </div>
     </aside>
 
-    <!-- Artifact Overlay Modal -->
+    <!-- Memory Modal -->
     <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="modal-shell">
             <button id="modal-close" class="icon-close modal-close-pos" type="button" aria-label="Close">×</button>
