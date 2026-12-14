@@ -22,10 +22,8 @@
         if (CUSTOM_23_URL) {
             return CUSTOM_23_URL.replace(/\/+$/, "") + "/" + qs;
         }
-        if (location.hostname.endsWith("github.io")) {
-            return "/Pritha-23/" + qs;
-        }
-        return "../index.html" + qs;
+        const base = location.pathname.replace(/\/(?:[^/]+\.html)?$/, "");
+        return base + "/23/index.html" + qs;
     }
 
     function injectStyles() {
