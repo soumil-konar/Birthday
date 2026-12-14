@@ -1,6 +1,6 @@
 /**
  * Seamless Chapter 22 -> Chapter 23 Bridge
- * Editorial nocturnal styling matching Chapter 23 (zero neon/emoji clutter).
+ * Warm twilight & rose-gold aesthetic connecting your 22nd heart tree to 23.
  */
 (function () {
     const CUSTOM_23_URL = null;
@@ -35,28 +35,31 @@
                 display: inline-flex;
                 align-items: center;
                 gap: 6px;
-                padding: 6px 12px;
-                border-radius: 2px;
-                border: 1px solid rgba(223, 185, 122, 0.42);
-                background: rgba(6, 7, 12, 0.78);
-                color: #dfb97a;
-                font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-                font-size: 11px;
-                letter-spacing: 0.14em;
-                text-transform: uppercase;
+                padding: 8px 15px;
+                border-radius: 999px;
+                border: 1px solid rgba(242, 167, 184, 0.45);
+                background: rgba(15, 22, 42, 0.82);
+                backdrop-filter: blur(8px);
+                color: #f5cf95;
+                font-family: system-ui, -apple-system, sans-serif;
+                font-size: 12px;
+                font-weight: 600;
+                letter-spacing: 0.04em;
                 cursor: pointer;
-                transition: background 0.2s ease, color 0.2s ease;
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+                transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
             }
             .ee23-star-btn:hover {
-                background: #dfb97a;
-                color: #06070c;
+                transform: translateY(-1px);
+                background: linear-gradient(135deg, #f5cf95, #f2a7b8);
+                color: #12182b;
             }
             .ee23-modal {
                 position: fixed;
                 inset: 0;
                 z-index: 990;
-                background: rgba(5, 6, 11, 0.84);
-                backdrop-filter: blur(6px);
+                background: rgba(9, 14, 30, 0.8);
+                backdrop-filter: blur(8px);
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -70,27 +73,28 @@
                 pointer-events: all;
             }
             .ee23-card {
-                width: min(400px, 100%);
-                background: #0a0c13;
-                border: 1px solid rgba(242, 237, 228, 0.16);
-                border-radius: 3px;
-                padding: 28px 24px;
+                width: min(410px, 100%);
+                background: rgba(17, 25, 48, 0.95);
+                border: 1px solid rgba(242, 167, 184, 0.28);
+                border-radius: 20px;
+                padding: 30px 24px;
                 text-align: center;
-                color: #f2ede4;
+                color: #fff8f2;
                 font-family: Georgia, 'Times New Roman', serif;
+                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
             }
             .ee23-card h3 {
                 margin: 10px 0;
-                font-size: 1.6rem;
-                font-weight: 500;
-                color: #f2ede4;
+                font-size: 1.65rem;
+                font-weight: 600;
+                color: #fff8f2;
             }
             .ee23-card p {
                 font-family: system-ui, -apple-system, sans-serif;
-                font-size: 0.9rem;
-                line-height: 1.6;
-                color: rgba(242, 237, 228, 0.7);
-                margin-bottom: 20px;
+                font-size: 0.94rem;
+                line-height: 1.62;
+                color: rgba(255, 245, 238, 0.8);
+                margin-bottom: 22px;
             }
             .ee23-actions {
                 display: flex;
@@ -99,43 +103,42 @@
                 flex-wrap: wrap;
             }
             .ee23-go-btn {
-                padding: 10px 22px;
-                border-radius: 2px;
-                border: 1px solid #dfb97a;
-                background: rgba(223, 185, 122, 0.14);
-                color: #f2ede4;
-                font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-                font-size: 0.75rem;
-                letter-spacing: 0.12em;
-                text-transform: uppercase;
+                padding: 11px 22px;
+                border-radius: 999px;
+                border: none;
+                background: linear-gradient(135deg, #f5cf95, #f2a7b8);
+                color: #12182b;
+                font-family: system-ui, -apple-system, sans-serif;
+                font-size: 0.86rem;
+                font-weight: 600;
                 cursor: pointer;
+                box-shadow: 0 8px 24px rgba(242, 167, 184, 0.28);
+                transition: transform 0.2s ease, filter 0.2s ease;
             }
             .ee23-go-btn:hover {
-                background: #dfb97a;
-                color: #06070c;
+                transform: translateY(-1px);
+                filter: brightness(1.05);
             }
             .ee23-stay-btn {
                 padding: 10px 18px;
-                border-radius: 2px;
-                border: 1px solid rgba(242, 237, 228, 0.2);
-                background: transparent;
-                color: rgba(242, 237, 228, 0.72);
-                font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-                font-size: 0.75rem;
-                letter-spacing: 0.1em;
-                text-transform: uppercase;
+                border-radius: 999px;
+                border: 1px solid rgba(255, 245, 238, 0.22);
+                background: rgba(255, 255, 255, 0.05);
+                color: rgba(255, 245, 238, 0.85);
+                font-family: system-ui, -apple-system, sans-serif;
+                font-size: 0.84rem;
                 cursor: pointer;
             }
             .ee23-warp-overlay {
                 position: fixed;
                 inset: 0;
                 z-index: 1000;
-                background: #06070c;
+                background: radial-gradient(circle at center, #1e2944 0%, #0b1121 75%);
                 display: flex;
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
-                color: #f2ede4;
+                color: #fff8f2;
                 font-family: Georgia, serif;
                 opacity: 0;
                 pointer-events: none;
@@ -157,10 +160,10 @@
             warp.id = "ee23-warp-overlay";
             warp.className = "ee23-warp-overlay";
             warp.innerHTML = `
-                <div style="font-family: ui-monospace, monospace; font-size:0.75rem; letter-spacing:0.22em; color:#dfb97a; margin-bottom:10px;">
-                    CHAPTER XXIII
+                <div style="font-family: system-ui, sans-serif; font-size:0.78rem; letter-spacing:0.14em; color:#f2a7b8; margin-bottom:10px; font-weight:600;">
+                    FOR PRITHA · 23
                 </div>
-                <div style="font-size:1.35rem; font-style:italic; opacity:0.9;">
+                <div style="font-size:1.45rem; font-style:italic; color:#fff8f2;">
                     One year later...
                 </div>
             `;
@@ -180,14 +183,14 @@
             modal.className = "ee23-modal";
             modal.innerHTML = `
                 <div class="ee23-card">
-                    <div style="font-family: ui-monospace, monospace; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:#dfb97a;">
-                        CHAPTER XXIII
+                    <div style="font-family: system-ui, sans-serif; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:#f2a7b8; font-weight:600;">
+                        One Year Later ♥
                     </div>
                     <h3 id="ee23-modal-h3"></h3>
                     <p id="ee23-modal-p"></p>
                     <div class="ee23-actions">
-                        <button type="button" class="ee23-stay-btn" id="ee23-stay">Stay in XXII</button>
-                        <button type="button" class="ee23-go-btn" id="ee23-go">Enter XXIII →</button>
+                        <button type="button" class="ee23-stay-btn" id="ee23-stay">Stay at 22nd</button>
+                        <button type="button" class="ee23-go-btn" id="ee23-go">Open Your 23rd Sky ♥</button>
                     </div>
                 </div>
             `;
@@ -219,17 +222,17 @@
             epilogue.style.padding = "24px";
             epilogue.style.textAlign = "center";
             epilogue.innerHTML = `
-                <div style="font-family: ui-monospace, monospace; font-size:0.7rem; letter-spacing:0.22em; text-transform:uppercase; color:#dfb97a; margin-bottom:12px;">
-                    22 · XII · XXVI
+                <div style="font-family: system-ui, sans-serif; font-size:0.78rem; letter-spacing:0.14em; text-transform:uppercase; color:#f2a7b8; margin-bottom:12px; font-weight:600;">
+                    December 22 · One Year Later
                 </div>
-                <div style="font-size:clamp(1.6rem, 6vw, 2.3rem); line-height:1.25; color:#f2ede4; max-width:360px; margin-bottom:12px;">
-                    One year later, the petals sit among the stars.
+                <div style="font-size:clamp(1.6rem, 6vw, 2.3rem); line-height:1.28; color:#fff8f2; max-width:360px; margin-bottom:12px;">
+                    Last year’s pink blossoms just floated up into your 23rd sky.
                 </div>
-                <div style="font-family: system-ui, sans-serif; font-size:0.86rem; color:rgba(242,237,228,0.62); margin-bottom:24px;">
-                    Opening Chapter XXIII
+                <div style="font-family: system-ui, sans-serif; font-size:0.9rem; color:rgba(255,245,238,0.75); margin-bottom:24px;">
+                    Waiting for you tonight ♥
                 </div>
                 <button type="button" class="ee23-go-btn" id="ee23-epilogue-btn">
-                    Enter →
+                    Open Your 23rd Sky ♥
                 </button>
             `;
             document.body.appendChild(epilogue);
@@ -256,13 +259,13 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "ee23-star-btn";
-        btn.title = "Chapter XXIII";
-        btn.textContent = "XXIII";
+        btn.title = "Open Your 23rd Birthday Sky";
+        btn.textContent = "23rd Sky ♥";
         btn.addEventListener("click", function () {
             window.__ee23PortalOpened = true;
             openPortalModal(
-                "Chapter XXIII",
-                "Step ahead into your twenty-third sky."
+                "One Year Later",
+                "Step ahead into the 23rd birthday sky I made for you ♥"
             );
         });
         document.body.appendChild(btn);

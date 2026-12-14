@@ -114,7 +114,7 @@ function initPrologue() {
     const forcePreview = params.get("preview") === "1";
 
     el.prologueEyebrow.textContent = config.prologue.eyebrow;
-    el.prologueTitle.innerHTML = "Pritha, <em>Twenty-Three</em>";
+    el.prologueTitle.innerHTML = "23 Stars for <em>You</em>";
     el.prologueSubtitle.textContent = from22
         ? config.prologue.subtitleFrom22
         : config.prologue.subtitleDefault;
@@ -151,7 +151,7 @@ function initPrologue() {
             sky.setSneakPeek(true, [...state.sneakPeekIds]);
             if (cdCaption) cdCaption.textContent = "Until December 22, Midnight";
             el.prologueSubtitle.textContent = "A week ahead of December 22: five preview plates, your 22nd birthday frames, and the night sky are open.";
-            el.igniteCta.textContent = "Open Sneak Peek";
+            el.igniteCta.textContent = "Open Sneak Peek ♥";
             el.crownShortcutBtn.textContent = "Dec 22";
         } else {
             el.igniteBtn.disabled = true;
@@ -289,13 +289,13 @@ function updateProgressUI() {
 
     const next = getNextUnvisitedStar();
     if (visitedInPool === 0) {
-        el.nextStarBtn.textContent = state.isSneakPeek ? "Begin Preview →" : "Begin Tour →";
+        el.nextStarBtn.textContent = state.isSneakPeek ? "Start Sneak Peek →" : "Start Here →";
     } else if (next) {
         el.nextStarBtn.textContent = `Next · ${next.title} →`;
     } else {
         el.nextStarBtn.textContent = state.isSneakPeek
             ? "Preview Complete · Dec 22"
-            : "All 23 Lit · Look Up";
+            : "All 23 Lit · Look Up ♥";
     }
 
     renderAtlasList();
@@ -344,7 +344,7 @@ function renderAtlasList() {
             item.type = "button";
             item.className = "atlas-star-item";
             const label = sealed ? "Reserved for Dec 22" : s.title;
-            const badge = sealed ? "Locked" : (s.type === "signature" ? "Plate" : "Note");
+            const badge = sealed ? "Dec 22" : (s.type === "signature" ? "Memory" : "Note");
             item.innerHTML = `
                 <span>${sealed ? "—" : (visited ? "·" : "◦")} ${label}</span>
                 <span class="atlas-star-badge">${badge}</span>
@@ -402,7 +402,7 @@ function openSealedTeaserModal(star) {
     }
     el.whisperCard.classList.add("hidden");
     state.activeModalStarId = star.id;
-    el.modalTag.textContent = "RESERVED · 22 DECEMBER 2026";
+    el.modalTag.textContent = "Waiting for Dec 22 ♥";
     el.modalTitle.textContent = "Opens at Midnight";
     el.modalBody.innerHTML = "";
     el.modalFooter.innerHTML = "";
@@ -645,7 +645,7 @@ function renderArchive22Modal(star) {
     portalBtn.className = "secondary-btn";
     portalBtn.style.display = "inline-block";
     portalBtn.style.textDecoration = "none";
-    portalBtn.textContent = "← Return to Chapter XXII";
+    portalBtn.textContent = "← Visit Your 22nd Heart Tree ♥";
 
     el.modalBody.appendChild(canvas);
     el.modalBody.appendChild(headline);
@@ -657,7 +657,7 @@ function renderArchive22Modal(star) {
         const box = document.createElement("div");
         box.className = "throwback-box";
         box.innerHTML = `
-            <div class="throwback-label">22 Dec 2025 · Last Birthday</div>
+            <div class="throwback-label">Your 22nd Birthday · 22 December 2025</div>
             <div class="polaroid-frame throwback-frame">
                 <div class="polaroid-media is-revealed">
                     <img id="tb-img" src="${star.throwbackPhotos[0].src}" decoding="async" alt="22nd Birthday memory">
@@ -731,7 +731,7 @@ function renderArchive22Modal(star) {
     let rafId = null;
     const drawTree = (now) => {
         const t = now * 0.001;
-        ctx.fillStyle = "#06040d";
+        ctx.fillStyle = "#0e1730";
         ctx.fillRect(0, 0, 340, 220);
 
         // Ground line & trunk
@@ -814,7 +814,7 @@ function renderQuizModal(star) {
 
         const q = star.questions[state.quizStep];
         card.innerHTML = `
-            <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--brass); letter-spacing:0.14em; text-transform:uppercase; margin-bottom:8px;">
+            <div style="font-family:var(--font-sans); font-size:0.74rem; color:var(--rose); letter-spacing:0.08em; text-transform:uppercase; font-weight:600; margin-bottom:8px;">
                 Question 0${state.quizStep + 1} / 0${star.questions.length}
             </div>
             <div class="quiz-q">${q.prompt}</div>
@@ -834,12 +834,12 @@ function renderQuizModal(star) {
             if (match) {
                 audio.playWhisperSparkle();
                 sky.spawnStarBurst(star.x, star.y, star.z, "#dfb97a", 18);
-                fb.style.color = "var(--brass)";
+                fb.style.color = "var(--gold)";
                 fb.textContent = q.successNote;
                 state.quizStep++;
                 setTimeout(renderStep, 750);
             } else {
-                fb.style.color = "var(--rose-clay)";
+                fb.style.color = "var(--rose)";
                 fb.textContent = `Hint: ${q.hint}`;
             }
         };
@@ -864,7 +864,7 @@ function renderVinylModal(star) {
 
     const disc = document.createElement("div");
     disc.className = "vinyl-disc" + (!audio.isMuted ? " is-spinning" : "");
-    disc.innerHTML = `<div class="vinyl-center-label">XXIII</div>`;
+    disc.innerHTML = `<div class="vinyl-center-label">23 ♥</div>`;
 
     const desc = document.createElement("p");
     desc.style.textAlign = "center";
@@ -1044,7 +1044,7 @@ function renderReasonsModal(star) {
     const nextReason = document.createElement("button");
     nextReason.type = "button";
     nextReason.className = "primary-pill-btn";
-    nextReason.textContent = "Next Note";
+    nextReason.textContent = "Next Reason";
     nextReason.addEventListener("click", () => {
         state.reasonIndex = (state.reasonIndex + 1) % star.reasons.length;
         audio.playWhisperSparkle();
@@ -1076,10 +1076,10 @@ function renderLetterModal(star) {
     const envelope = document.createElement("div");
     envelope.className = "envelope-card";
     envelope.innerHTML = `
-        <p style="font-family:var(--font-mono); color:var(--brass); letter-spacing:0.16em; font-size:0.68rem; text-transform:uppercase;">For Pritha · 22 Dec 2026</p>
-        <p style="max-width:320px; font-size:0.9rem;">Break the wax seal to read your letter.</p>
-        <button type="button" class="wax-seal-btn" id="wax-seal-btn">P · 23</button>
-        <span style="font-family:var(--font-mono); font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Tap seal</span>
+        <p style="font-family:var(--font-sans); color:var(--gold); letter-spacing:0.08em; font-size:0.76rem; font-weight:600;">For Pritha · 22 Dec 2026</p>
+        <p style="max-width:320px; font-size:0.9rem;">Tap the wax seal to open my letter ♥</p>
+        <button type="button" class="wax-seal-btn" id="wax-seal-btn">P ♥ 23</button>
+        <span style="font-family:var(--font-sans); font-size:0.76rem; letter-spacing:0.05em; color:var(--text-muted);">Tap the wax seal ♥</span>
     `;
 
     stage.appendChild(envelope);
@@ -1126,7 +1126,7 @@ function renderLetterModal(star) {
                     Play Voice Note
                 </button>
                 <div class="voice-progress"><div class="voice-progress-fill" id="voice-progress-fill"></div></div>
-                <div id="voice-status" style="font-family:var(--font-mono); font-size:0.7rem; color:var(--text-muted); margin-top:8px;"></div>
+                <div id="voice-status" style="font-family:var(--font-sans); font-size:0.78rem; color:var(--text-muted); margin-top:8px;"></div>
             `;
             stage.appendChild(voiceBox);
 
@@ -1221,7 +1221,7 @@ function renderCakeModal(star) {
             sky.setNameFullyLit(true);
             sky.launchFireworksBurst(6);
             meterFill.style.width = "100%";
-            status.innerHTML = `<strong style="color:var(--brass);">Happy 23rd, ${config.recipientName}.</strong><br>Your wish is in the sky, and your name is lit above.`;
+            status.innerHTML = `<strong style="color:var(--rose);">Happy 23rd, ${config.recipientName} ♥</strong><br>Your wish is in the sky, and your whole name is glowing above.`;
 
             actions.innerHTML = "";
             const relightBtn = document.createElement("button");
@@ -1236,7 +1236,7 @@ function renderCakeModal(star) {
             const finaleBtn = document.createElement("button");
             finaleBtn.type = "button";
             finaleBtn.className = "primary-pill-btn";
-            finaleBtn.textContent = "Final Plate →";
+            finaleBtn.textContent = "Your Final Surprises →";
             finaleBtn.addEventListener("click", () => {
                 const s23 = config.stars.find(s => s.id === 23);
                 closeModal();
@@ -1369,9 +1369,9 @@ function renderFinaleModal(star) {
         scratchCanvas.width = w;
         scratchCanvas.height = h;
         const g = sctx.createLinearGradient(0, 0, w, h);
-        g.addColorStop(0, "#10121b");
-        g.addColorStop(0.5, "#181b28");
-        g.addColorStop(1, "#0f1119");
+        g.addColorStop(0, "#19223f");
+        g.addColorStop(0.5, "#282240");
+        g.addColorStop(1, "#1c2038");
         sctx.fillStyle = g;
         sctx.fillRect(0, 0, w, h);
 
@@ -1383,8 +1383,8 @@ function renderFinaleModal(star) {
         }
         sctx.font = "500 11px 'JetBrains Mono', monospace";
         sctx.textAlign = "center";
-        sctx.fillStyle = "#dfb97a";
-        sctx.fillText("SCRATCH OR TAP TO REVEAL CLUES", w * 0.5, h * 0.52);
+        sctx.fillStyle = "#f2a7b8";
+        sctx.fillText("Scratch or tap to reveal your clues ♥", w * 0.5, h * 0.52);
     };
     requestAnimationFrame(initScratch);
 
@@ -1432,7 +1432,7 @@ function renderFinaleModal(star) {
     const wishCard = document.createElement("div");
     wishCard.className = "wish-bottle-card";
     wishCard.innerHTML = `
-        <div style="font-family:var(--font-mono); font-size:0.68rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--brass);">
+        <div style="font-family:var(--font-sans); font-size:0.76rem; letter-spacing:0.08em; text-transform:uppercase; font-weight:600; color:var(--rose);">
             23rd Birthday Wish
         </div>
         <p style="font-size:0.86rem; margin-top:4px;">Write a note to send up with a lantern (or forward directly to ${config.senderName}):</p>
@@ -1445,7 +1445,7 @@ function renderFinaleModal(star) {
                 Share via WhatsApp
             </button>
         </div>
-        <div id="wish-feedback" style="font-family:var(--font-mono); font-size:0.72rem; color:var(--brass); margin-top:8px;"></div>
+        <div id="wish-feedback" style="font-family:var(--font-sans); font-size:0.8rem; color:var(--gold); margin-top:8px;"></div>
     `;
     el.modalBody.appendChild(wishCard);
 

@@ -22,10 +22,10 @@ export function renderTimelineExperience({
     headerBar.className = "tl-topbar";
     headerBar.innerHTML = `
         <div class="tl-mode-pills">
-            <button type="button" class="tl-pill is-active" data-mode="reel">Slideshow</button>
-            <button type="button" class="tl-pill" data-mode="grid">Contact Sheet</button>
+            <button type="button" class="tl-pill is-active" data-mode="reel">Story Reel</button>
+            <button type="button" class="tl-pill" data-mode="grid">All Photos</button>
         </div>
-        <div class="tl-counter" id="tl-counter">01A / ${photos.length}</div>
+        <div class="tl-counter" id="tl-counter">01 / ${photos.length}</div>
     `;
     mount.appendChild(headerBar);
 
@@ -54,7 +54,7 @@ export function renderTimelineExperience({
         const ch = chapters.find(c => c.id === photo.chapter);
         const counter = headerBar.querySelector("#tl-counter");
         if (counter) {
-            counter.textContent = `${String(currentIndex + 1).padStart(2, "0")}A / ${photos.length}`;
+            counter.textContent = `${String(currentIndex + 1).padStart(2, "0")} / ${photos.length}`;
         }
 
         const img = stage.querySelector("#tl-active-img");
@@ -178,7 +178,7 @@ export function renderTimelineExperience({
                     return `
                         <button type="button" class="tl-thumb" data-idx="${globalIdx}">
                             <img src="${p.src}" loading="lazy" decoding="async" alt="${p.caption}">
-                            <span class="tl-thumb-date">${String(globalIdx + 1).padStart(2, "0")}A · ${p.date}</span>
+                            <span class="tl-thumb-date">${String(globalIdx + 1).padStart(2, "0")} · ${p.date}</span>
                         </button>
                     `;
                 }).join("")}

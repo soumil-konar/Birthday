@@ -30,15 +30,15 @@ window.PRITHA_23_CONFIG = {
 
     spotifyPlaylistUrl: "https://open.spotify.com/playlist/7o3QGZATeMwZd0m22Lfito?si=abb9b2c680e2499b",
     spotifyTitle: "The Soundtrack of Us",
-    spotifySubtitle: "Carried from twenty-two into twenty-three",
+    spotifySubtitle: "Carried from your 22nd right into 23",
 
     prologue: {
-        eyebrow: "22 · XII · XXVI — KOLKATA",
-        title: "Pritha, Twenty-Three",
-        subtitleFrom22: "Last year a single heart grew a tree. Tonight its petals sit in your 23rd sky.",
-        subtitleDefault: "Twenty-three stars arranged from your past year.",
-        cta: "Enter",
-        soundNote: "Sound recommended"
+        eyebrow: "For Pritha · December 22",
+        title: "23 Stars for You",
+        subtitleFrom22: "Last year, a falling heart grew a white tree. Tonight, its petals rise into your 23rd sky.",
+        subtitleDefault: "Twenty-three memories and wishes gathered just for you.",
+        cta: "Open Your Sky ♥",
+        soundNote: "Turn your sound on"
     },
 
     timelineChapters: [
@@ -93,11 +93,11 @@ window.PRITHA_23_CONFIG = {
     ],
 
     constellations: [
-        { id: "seed-of-22", roman: "I", name: "Origins", color: "#d48b94", centerYaw: -0.62, centerPitch: 0.04 },
-        { id: "us-unfiltered", roman: "II", name: "Details", color: "#dfb97a", centerYaw: 0.56, centerPitch: 0.06 },
-        { id: "moments-in-gold", roman: "III", name: "365 Days", color: "#b8bfd0", centerYaw: 1.72, centerPitch: 0.09 },
-        { id: "wishes-lanterns", roman: "IV", name: "23 Notes", color: "#e8dfd1", centerYaw: -1.72, centerPitch: 0.12 },
-        { id: "crown-23", roman: "V", name: "XXIII", color: "#dfb97a", centerYaw: 0.0, centerPitch: 0.42 }
+        { id: "seed-of-22", roman: "I", name: "Where We Started", color: "#f2a7b8", centerYaw: -0.62, centerPitch: 0.04 },
+        { id: "us-unfiltered", roman: "II", name: "Little Things", color: "#f5cf95", centerYaw: 0.56, centerPitch: 0.06 },
+        { id: "moments-in-gold", roman: "III", name: "Our 365 Days", color: "#f0c4a8", centerYaw: 1.72, centerPitch: 0.09 },
+        { id: "wishes-lanterns", roman: "IV", name: "23 Reasons", color: "#f4e7ea", centerYaw: -1.72, centerPitch: 0.12 },
+        { id: "crown-23", roman: "V", name: "For Your 23rd", color: "#f5cf95", centerYaw: 0.0, centerPitch: 0.42 }
     ],
 
     stars: [
@@ -107,65 +107,65 @@ window.PRITHA_23_CONFIG = {
             type: "signature",
             kind: "polaroid",
             title: "Fairy Lights",
-            tag: "PLATE 01 · 25 OCT 2025",
+            tag: "25 October 2025",
             yaw: -0.78,
             pitch: 0.14,
             dist: 440,
             image: "assets/images/puzzle.jpg",
             dateLabel: "25 October 2025",
-            caption: "Under the fairy lights.",
-            note: "Last year this sat scrambled in nine tiles. Brush across the frame to bring it into focus."
+            caption: "Under the fairy lights, with you.",
+            note: "Last year this sat scrambled in nine puzzle tiles. Brush across it gently to bring us back into focus."
         },
         {
             id: 2,
             constellationId: "seed-of-22",
             type: "whisper",
             title: "Tollygunge",
-            tag: "17 MARCH 2025",
+            tag: "17 March 2025",
             yaw: -0.64,
             pitch: -0.05,
             dist: 480,
-            whisper: "Tollygunge to Royal Bengal Tiger Cafe. The first afternoon."
+            whisper: "Tollygunge to Royal Bengal Tiger Cafe — the first afternoon my life quietly changed."
         },
         {
             id: 3,
             constellationId: "seed-of-22",
             type: "whisper",
             title: "Iced Americano",
-            tag: "FIRST ORDER",
+            tag: "Our First Table",
             yaw: -0.50,
             pitch: 0.08,
             dist: 470,
-            whisper: "What I ordered the very first day we sat down at a cafe."
+            whisper: "What I ordered the very first day we sat across from each other."
         },
         {
             id: 4,
             constellationId: "seed-of-22",
             type: "whisper",
             title: "Sealdah",
-            tag: "FIRST HOLD",
+            tag: "First Hand Held",
             yaw: -0.45,
             pitch: -0.14,
             dist: 500,
-            whisper: "Sealdah platform. The first time you held my hand in the middle of the crowd."
+            whisper: "Sealdah platform — the first time you reached out and held my hand right in the middle of the crowd."
         },
         {
             id: 5,
             constellationId: "seed-of-22",
             type: "signature",
             kind: "archive22",
-            title: "Chapter XXII",
-            tag: "PLATE 05 · 22 DEC 2025",
+            title: "Your 22nd Tree",
+            tag: "22 December 2025",
             yaw: -0.72,
             pitch: -0.18,
             dist: 455,
-            headline: "Last Year",
-            body: "A year ago you tapped a red heart and watched a white tree grow 800 pink leaves. Here are three frames from that day.",
+            headline: "Where This Began",
+            body: "A year ago you tapped a little red heart and watched 800 pink blossoms grow. Here are three moments from your 22nd birthday last December.",
             quoteFrom22: "“Hey Pritha, Happy Birthday. May God bless you and give you happiness. I love you.”",
             throwbackPhotos: [
                 { src: "assets/images/timeline/01-20251222.jpg", date: "22 Dec 2025", caption: "Your 22nd birthday." },
                 { src: "assets/images/timeline/02-20251222.jpg", date: "22 Dec 2025", caption: "Cake and balloons in the living room." },
-                { src: "assets/images/timeline/03-20251222.jpg", date: "22 Dec 2025", caption: "Family photo from last December." }
+                { src: "assets/images/timeline/03-20251222.jpg", date: "22 Dec 2025", caption: "Everyone gathered around last December." }
             ]
         },
         {
@@ -173,30 +173,30 @@ window.PRITHA_23_CONFIG = {
             constellationId: "us-unfiltered",
             type: "signature",
             kind: "quiz",
-            title: "Three Questions",
-            tag: "PLATE 06 · CALLBACK",
+            title: "Remember Last Year?",
+            tag: "Just Us Two",
             yaw: 0.42,
             pitch: 0.14,
             dist: 445,
-            intro: "Three quick callbacks from last year's quiz.",
+            intro: "Three little callbacks from last year's quiz — let's see if you still remember.",
             questions: [
                 {
                     prompt: "My favorite food, according to last year?",
                     answers: ["pritha", "you", "me"],
-                    hint: "Turns twenty-three on Dec 22.",
-                    successNote: "Still true."
+                    hint: "Turns twenty-three on Dec 22 ♥",
+                    successNote: "Still my favorite answer."
                 },
                 {
                     prompt: "The first movie we watched together?",
                     answers: ["jolly llb 3", "jolly llb3", "jolly llb"],
                     hint: "Ends with 3.",
-                    successNote: "Correct."
+                    successNote: "And I barely watched the screen."
                 },
                 {
                     prompt: "Where did we first hold hands?",
                     answers: ["sealdah", "sealdah station"],
                     hint: "A train station.",
-                    successNote: "Right."
+                    successNote: "Haven't wanted to let go since."
                 }
             ]
         },
@@ -205,7 +205,7 @@ window.PRITHA_23_CONFIG = {
             constellationId: "us-unfiltered",
             type: "whisper",
             title: "Size 12 & Grey",
-            tag: "TRIVIA",
+            tag: "Your Favorites",
             yaw: 0.54,
             pitch: -0.06,
             dist: 485,
@@ -216,43 +216,43 @@ window.PRITHA_23_CONFIG = {
             constellationId: "us-unfiltered",
             type: "whisper",
             title: "Sunflowers",
-            tag: "JANUARY & FEBRUARY",
+            tag: "Jan & Feb 2026",
             yaw: 0.68,
             pitch: 0.02,
             dist: 475,
-            whisper: "The pink saree in January morning sun, and sunflowers in the car in February."
+            whisper: "You in that pink saree in January morning sunlight, and holding sunflowers in the car in February."
         },
         {
             id: 9,
             constellationId: "us-unfiltered",
             type: "whisper",
             title: "October Laugh",
-            tag: "26 OCT 2026",
+            tag: "26 October 2026",
             yaw: 0.48,
             pitch: -0.17,
             dist: 495,
-            whisper: "The candid laugh from that afternoon in the cane chairs."
+            whisper: "My favorite unposed laugh from that quiet afternoon in the cane chairs."
         },
         {
             id: 10,
             constellationId: "us-unfiltered",
             type: "signature",
             kind: "vinyl",
-            title: "Soundtrack",
-            tag: "PLATE 10 · AUDIO",
+            title: "Our Song",
+            tag: "Press Play",
             yaw: 0.72,
             pitch: 0.19,
             dist: 440,
             trackTitle: "The Soundtrack of Us",
-            albumNote: "The playlist from your 22nd, still playing underneath tonight."
+            albumNote: "The playlist from your 22nd, still playing softly underneath tonight."
         },
         {
             id: 11,
             constellationId: "moments-in-gold",
             type: "signature",
             kind: "timeline",
-            title: "365 Days",
-            tag: "PLATE 11 · 36 FRAMES",
+            title: "Our 365 Days",
+            tag: "36 Photos",
             yaw: 1.56,
             pitch: 0.16,
             dist: 445
@@ -262,82 +262,82 @@ window.PRITHA_23_CONFIG = {
             constellationId: "moments-in-gold",
             type: "whisper",
             title: "17 March",
-            tag: "ANNIVERSARY",
+            tag: "First Meeting Anniversary",
             yaw: 1.68,
             pitch: -0.02,
             dist: 480,
-            whisper: "One year to the day since Tollygunge — March 17, 2025 to March 17, 2026."
+            whisper: "One whole year since Tollygunge — March 17, 2025 to March 17, 2026."
         },
         {
             id: 13,
             constellationId: "moments-in-gold",
             type: "whisper",
             title: "Pujo Nights",
-            tag: "OCTOBER 2026",
+            tag: "October 2026",
             yaw: 1.84,
             pitch: 0.12,
             dist: 470,
-            whisper: "Four nights of pandals, car rides, and string lights across the street."
+            whisper: "Four evenings of pandals, car rides, and string lights glowing down every street."
         },
         {
             id: 14,
             constellationId: "moments-in-gold",
             type: "whisper",
             title: "Yellow Flowers",
-            tag: "24 OCT 2026",
+            tag: "24 October 2026",
             yaw: 1.90,
             pitch: -0.10,
             dist: 495,
-            whisper: "Tiny yellow flowers tucked behind both ears."
+            whisper: "Tiny yellow flowers tucked behind both ears — you didn't know how cute you looked."
         },
         {
             id: 15,
             constellationId: "moments-in-gold",
             type: "whisper",
             title: "Sparklers",
-            tag: "14 NOV 2026",
+            tag: "14 November 2026",
             yaw: 1.58,
             pitch: -0.16,
             dist: 485,
-            whisper: "Two sparklers at twilight right before lighting the lantern."
+            whisper: "Two sparklers at twilight right before we sent the sky lantern up."
         },
         {
             id: 16,
             constellationId: "wishes-lanterns",
             type: "signature",
             kind: "reasons",
-            title: "Twenty-Three Notes",
-            tag: "PLATE 16 · ARCHIVE",
+            title: "23 Reasons",
+            tag: "For Your 23rd",
             yaw: -1.58,
             pitch: 0.18,
             dist: 445,
             featuredImage: "assets/images/timeline/35-20261114.jpg",
-            featuredCaption: "14 Nov 2026 — lighting the paper lantern on the terrace.",
-            intro: "Twenty-three short things I wanted written down for this year.",
+            featuredCaption: "14 Nov 2026 — lighting our sky lantern together.",
+            intro: "Twenty-three little things I love about you, written down so you can open them anytime.",
             reasons: [
                 "How easy the very first day felt on March 17, 2025.",
                 "Sitting across from you with an iced americano.",
                 "Holding hands at Sealdah while everything rushed past.",
-                "August 26, 2025 — the day I finally asked you.",
-                "Your smile holding sunflowers in the car.",
-                "The pink saree in January morning sunlight.",
-                "How you look out for everyone you care about without mentioning it.",
-                "Walking under Pujo lights when the streets stayed loud past midnight.",
-                "The yellow flowers tucked behind your ears in October.",
+                "August 26, 2025 — the day I finally asked you to be mine.",
+                "Your smile holding sunflowers in the backseat.",
+                "You in that pink saree in January morning sunlight.",
+                "How you quietly look out for everyone you love.",
+                "Walking under Pujo lights when the streets stayed awake past midnight.",
+                "Those yellow flowers tucked behind your ears in October.",
                 "Your laugh in the cane chairs when nobody was posing.",
                 "Even when you pretend to be annoyed for two minutes.",
-                "How five minutes on a call changes the whole evening.",
+                "How five minutes on a call changes my whole evening.",
                 "Your face at Jolly LLB 3 when I was barely watching the screen.",
                 "Double peace signs on a station platform at midnight.",
                 "Holding sparklers in both hands at twilight.",
-                "Releasing that paper sky lantern in November.",
-                "Your stubbornness when you set your mind on something.",
-                "How calm things feel whenever we are simply sitting quietly.",
-                "Every photo from this whole year stacked side by side.",
-                "How much kinder you make me want to be.",
+                "Sending that sky lantern into the night together.",
+                "Your stubbornness whenever you set your heart on something.",
+                "How peaceful everything feels when we just sit quietly.",
+                "Every single photo from this year stacked side by side.",
+                "How much warmer and kinder you make my life.",
                 "Watching you step from 22 into 23.",
                 "All the ordinary afternoons still waiting for us.",
-                "Simply that it is you."
+                "Simply that it's you, Pritha."
             ]
         },
         {
@@ -345,52 +345,52 @@ window.PRITHA_23_CONFIG = {
             constellationId: "wishes-lanterns",
             type: "whisper",
             title: "26 August 2025",
-            tag: "PROPOSAL",
+            tag: "The Proposal",
             yaw: -1.72,
             pitch: 0.02,
             dist: 480,
-            whisper: "August 26, 2025 — the day I proposed to you."
+            whisper: "August 26, 2025 — the day I proposed to you, and my favorite memory in this whole sky."
         },
         {
             id: 18,
             constellationId: "wishes-lanterns",
             type: "whisper",
-            title: "Mornings",
-            tag: "FOR YEAR 23",
+            title: "Gentle Mornings",
+            tag: "Wish for 23",
             yaw: -1.86,
             pitch: 0.14,
             dist: 475,
-            whisper: "For slower mornings, warm coffee, and unhurried days this year."
+            whisper: "For slower mornings, warm coffee, and gentle days all through 23."
         },
         {
             id: 19,
             constellationId: "wishes-lanterns",
             type: "whisper",
-            title: "Your Plans",
-            tag: "FOR YEAR 23",
+            title: "Your Dreams",
+            tag: "Wish for 23",
             yaw: -1.88,
             pitch: -0.09,
             dist: 495,
-            whisper: "For everything you have quietly worked toward finding its moment at 23."
+            whisper: "For everything you have quietly worked toward blooming at 23."
         },
         {
             id: 20,
             constellationId: "wishes-lanterns",
             type: "whisper",
-            title: "More Nights",
-            tag: "FOR YEAR 23",
+            title: "More Evenings",
+            tag: "Wish for 23",
             yaw: -1.60,
             pitch: -0.15,
             dist: 485,
-            whisper: "Here is to more drives, good food, and sky lanterns at 23."
+            whisper: "Here is to more drives, good food, and lanterns together at 23."
         },
         {
             id: 21,
             constellationId: "crown-23",
             type: "signature",
             kind: "letter",
-            title: "The Letter",
-            tag: "PLATE 21 · STATIONERY",
+            title: "My Letter to You",
+            tag: "Sealed with Love",
             yaw: -0.24,
             pitch: 0.42,
             dist: 425
@@ -400,8 +400,8 @@ window.PRITHA_23_CONFIG = {
             constellationId: "crown-23",
             type: "signature",
             kind: "cake",
-            title: "Twenty-Three Flames",
-            tag: "PLATE 22 · WISH",
+            title: "Make a Wish",
+            tag: "23 Candles",
             yaw: 0.0,
             pitch: 0.54,
             dist: 410
@@ -411,8 +411,8 @@ window.PRITHA_23_CONFIG = {
             constellationId: "crown-23",
             type: "signature",
             kind: "finale",
-            title: "Clues & Keepsake",
-            tag: "PLATE 23 · FINAL",
+            title: "Your Surprises",
+            tag: "Finale & Clues",
             yaw: 0.24,
             pitch: 0.42,
             dist: 425
@@ -420,20 +420,20 @@ window.PRITHA_23_CONFIG = {
     ],
 
     letter: {
-        salutation: "Pritha,",
+        salutation: "My dearest Pritha,",
         paragraphs: [
-            "Happy 23rd birthday.",
-            "Last December, I made a small page with a falling heart and a white tree because I wanted to send you something from far away. A year later—after March 17, August 26, Pujo nights, train platforms, sparklers, and releasing a sky lantern in November—I wanted to put all of it in one quiet place.",
-            "Every star up here marks a piece of that year: where we started at Tollygunge, iced americanos, Sealdah Station, your 22nd birthday photos, and thirty-six frames from the months since.",
-            "Thank you for how steady, warm, and real you are with me. I hope twenty-three brings you calm mornings, good luck in everything you chase, and more nights where we do not have to check the clock.",
-            "I love you."
+            "Happy 23rd birthday, love.",
+            "Last December, I made a little page with a falling red heart and a blooming white tree because I wanted to give you something special for your 22nd. One whole year later — after March 17, August 26, Pujo evenings, train platforms, sparklers, and sending our sky lantern up in November — I wanted to gather all of us into one sky for you.",
+            "Every glowing star up here holds a piece of this year: where we first started at Tollygunge, iced americanos, Sealdah station, your 22nd birthday photos, and thirty-six frames of us since then.",
+            "Thank you for making every ordinary day feel warm just by being in it. I hope twenty-three brings you calm mornings, everything your heart is chasing, and a hundred more nights where we lose track of time together.",
+            "I love you more than this page can fit."
         ],
-        closing: "Always,",
-        signature: "Soumil"
+        closing: "Forever yours,",
+        signature: "Soumil ♥"
     },
 
     finale: {
-        headline: "Happy 23rd, Pritha",
+        headline: "Happy 23rd, Pritha ♥",
         subheadline: "December 22, 2026",
 
         // Drop surprise.mp4 into 23/assets/video/ and set:
@@ -444,17 +444,17 @@ window.PRITHA_23_CONFIG = {
         clues: [
             {
                 icon: "01",
-                title: "The Handwritten Letter",
-                hint: "First, find the folded paper letter I wrote by hand—look where we keep things safe before reaching for the box."
+                title: "First, The Handwritten Letter",
+                hint: "Find the folded paper letter I wrote for you by hand — open that first before reaching for the gift box."
             },
             {
                 icon: "02",
-                title: "The Gift Box",
-                hint: "Your wrapped box is waiting right after the letter. Ask me for the exact hint if you haven't spotted it yet."
+                title: "Then, Your Gift Box",
+                hint: "Your wrapped box is waiting right after the letter. Ask me for the secret hiding spot if you haven't found it yet ♥"
             }
         ],
 
         wishWhatsappNumber: "",
-        keepsakeDedication: "For Pritha on her 23rd birthday."
+        keepsakeDedication: "Made with all my love for Pritha on her 23rd birthday ♥"
     }
 };
