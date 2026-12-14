@@ -1,7 +1,5 @@
 /**
- * 365 Days Chronological Timeline & Cinema Reel (36 Photos)
- * - Auto-playing Ken Burns crossfade reel with swipe & tap controls
- * - Grouped 5-season chronological grid to jump directly to any moment
+ * 35mm Contact Sheet & Slide Projector (36 Chronological Frames)
  */
 
 export function renderTimelineExperience({
@@ -14,7 +12,7 @@ export function renderTimelineExperience({
 }) {
     let currentIndex = initialIndex;
     let isPlaying = true;
-    let mode = "reel"; // "reel" | "grid"
+    let mode = "reel";
     let activeChapter = "all";
     let timer = null;
 
@@ -24,10 +22,10 @@ export function renderTimelineExperience({
     headerBar.className = "tl-topbar";
     headerBar.innerHTML = `
         <div class="tl-mode-pills">
-            <button type="button" class="tl-pill is-active" data-mode="reel">▶ Cinema Reel</button>
-            <button type="button" class="tl-pill" data-mode="grid">☷ All 36 Photos</button>
+            <button type="button" class="tl-pill is-active" data-mode="reel">Slideshow</button>
+            <button type="button" class="tl-pill" data-mode="grid">Contact Sheet</button>
         </div>
-        <div class="tl-counter" id="tl-counter">01 / ${photos.length}</div>
+        <div class="tl-counter" id="tl-counter">01A / ${photos.length}</div>
     `;
     mount.appendChild(headerBar);
 
@@ -56,7 +54,7 @@ export function renderTimelineExperience({
         const ch = chapters.find(c => c.id === photo.chapter);
         const counter = headerBar.querySelector("#tl-counter");
         if (counter) {
-            counter.textContent = `${String(currentIndex + 1).padStart(2, "0")} / ${photos.length}`;
+            counter.textContent = `${String(currentIndex + 1).padStart(2, "0")}A / ${photos.length}`;
         }
 
         const img = stage.querySelector("#tl-active-img");
@@ -66,18 +64,16 @@ export function renderTimelineExperience({
         const fill = stage.querySelector("#tl-progress-fill");
 
         if (!img) return;
-        img.classList.remove("is-kenburns");
-        void img.offsetWidth;
+        img.style.opacity = "0.25";
         img.src = photo.src;
         img.alt = photo.caption;
-        img.classList.add("is-kenburns");
+        requestAnimationFrame(() => { img.style.opacity = "1"; });
 
-        chTag.textContent = ch ? ch.title : "Year 22 → 23";
+        chTag.textContent = ch ? ch.title : "Archive";
         dateEl.textContent = photo.date;
         capEl.textContent = photo.caption;
         fill.style.width = `${(((currentIndex + 1) / photos.length) * 100).toFixed(1)}%`;
 
-        // Preload upcoming slides for zero-flicker transitions
         [1, 2].forEach(offset => {
             const nextPhoto = photos[(currentIndex + offset) % photos.length];
             if (nextPhoto) {
@@ -92,7 +88,7 @@ export function renderTimelineExperience({
         stage.innerHTML = `
             <div class="tl-reel-frame" id="tl-reel-frame">
                 <div class="tl-media-box">
-                    <img id="tl-active-img" src="${photos[currentIndex].src}" decoding="async" alt="" class="is-kenburns" />
+                    <img id="tl-active-img" src="${photos[currentIndex].src}" decoding="async" alt="" />
                     <div class="tl-media-gradient"></div>
                     <div class="tl-overlay-meta">
                         <span class="tl-ch-tag" id="tl-ch-tag"></span>
@@ -106,7 +102,7 @@ export function renderTimelineExperience({
                 <div class="tl-controls">
                     <button type="button" class="secondary-btn" id="tl-prev">← Prev</button>
                     <button type="button" class="primary-pill-btn tl-play-btn" id="tl-play-toggle">
-                        ${isPlaying ? "⏸ Pause Reel" : "▶ Play Reel"}
+                        ${isPlaying ? "Pause" : "Play"}
                     </button>
                     <button type="button" class="secondary-btn" id="tl-next">Next →</button>
                 </div>
@@ -154,7 +150,7 @@ export function renderTimelineExperience({
         toggleBtn.addEventListener("click", () => {
             haptics?.tap();
             isPlaying = !isPlaying;
-            toggleBtn.textContent = isPlaying ? "⏸ Pause Reel" : "▶ Play Reel";
+            toggleBtn.textContent = isPlaying ? "Pause" : "Play";
             if (isPlaying) startAutoPlay();
             else stopAutoPlay();
         });
@@ -169,7 +165,7 @@ export function renderTimelineExperience({
 
         stage.innerHTML = `
             <div class="tl-chapter-filters">
-                <button type="button" class="tl-filter ${activeChapter === "all" ? "is-active" : ""}" data-ch="all">All (36)</button>
+                <button type="button" class="tl-filter ${activeChapter === "all" ? "is-active" : ""}" data-ch="all">All (${photos.length})</button>
                 ${chapters.map(c => `
                     <button type="button" class="tl-filter ${activeChapter === c.id ? "is-active" : ""}" data-ch="${c.id}">
                         ${c.short}
@@ -181,8 +177,8 @@ export function renderTimelineExperience({
                     const globalIdx = photos.indexOf(p);
                     return `
                         <button type="button" class="tl-thumb" data-idx="${globalIdx}">
-                            <img src="${p.src}" loading="lazy" alt="${p.caption}">
-                            <span class="tl-thumb-date">${p.date}</span>
+                            <img src="${p.src}" loading="lazy" decoding="async" alt="${p.caption}">
+                            <span class="tl-thumb-date">${String(globalIdx + 1).padStart(2, "0")}A · ${p.date}</span>
                         </button>
                     `;
                 }).join("")}
@@ -216,11 +212,8 @@ export function renderTimelineExperience({
             haptics?.tap();
             headerBar.querySelectorAll(".tl-pill").forEach(p => p.classList.remove("is-active"));
             btn.classList.add("is-active");
-            if (btn.dataset.mode === "reel") {
-                renderReelView();
-            } else {
-                renderGridView();
-            }
+            if (btn.dataset.mode === "reel") renderReelView();
+            else renderGridView();
         });
     });
 

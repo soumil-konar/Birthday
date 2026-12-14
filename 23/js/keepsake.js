@@ -1,7 +1,5 @@
 /**
- * Keepsake Star Map Poster Generator
- * Renders a crisp high-resolution personalized poster ("Pritha's 23rd Sky")
- * onto an offscreen canvas and triggers a PNG download.
+ * Museum-Grade Star Chart Poster Generator (PNG)
  */
 
 export function generateKeepsakePoster(config, savedWish = "") {
@@ -12,140 +10,108 @@ export function generateKeepsakePoster(config, savedWish = "") {
     canvas.height = h;
     const ctx = canvas.getContext("2d");
 
-    // 1. Midnight velvet cosmos background
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, "#04030c");
-    bg.addColorStop(0.5, "#0d0924");
-    bg.addColorStop(1, "#1b102d");
-    ctx.fillStyle = bg;
+    // Matte nocturnal sky
+    ctx.fillStyle = "#06070c";
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle nebula glow
-    const neb = ctx.createRadialGradient(w * 0.5, h * 0.44, 20, w * 0.5, h * 0.44, 460);
-    neb.addColorStop(0, "rgba(255, 143, 171, 0.18)");
-    neb.addColorStop(0.45, "rgba(157, 141, 241, 0.14)");
-    neb.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = neb;
-    ctx.fillRect(0, 0, w, h);
-
-    // 2. Deterministic starry field
-    for (let i = 0; i < 650; i++) {
+    // Deterministic pinpoint starfield
+    for (let i = 0; i < 620; i++) {
         const x = (Math.sin(i * 127.1 + 1.3) * 0.5 + 0.5) * w;
         const y = (Math.cos(i * 311.7 + 2.1) * 0.5 + 0.5) * h;
-        const r = i % 17 === 0 ? 2.4 : (i % 4 === 0 ? 1.4 : 0.8);
-        ctx.fillStyle = i % 9 === 0 ? "rgba(255,217,160,0.85)" : "rgba(255,255,255,0.68)";
+        const r = i % 19 === 0 ? 1.8 : (i % 5 === 0 ? 1.1 : 0.7);
+        ctx.fillStyle = i % 11 === 0 ? "rgba(223,185,122,0.82)" : "rgba(242,237,228,0.62)";
         ctx.beginPath();
         ctx.arc(x, y, r, 0, Math.PI * 2);
         ctx.fill();
     }
 
-    // 3. Celestial Circular Frame
     const cx = w * 0.5;
-    const cy = h * 0.45;
-    const radius = 370;
+    const cy = h * 0.44;
+    const radius = 360;
 
-    ctx.strokeStyle = "rgba(255, 217, 160, 0.35)";
-    ctx.lineWidth = 2;
+    // Fine coordinate circles
+    ctx.strokeStyle = "rgba(223, 185, 122, 0.34)";
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = "rgba(255, 143, 171, 0.22)";
+    ctx.strokeStyle = "rgba(242, 237, 228, 0.12)";
     ctx.lineWidth = 1;
-    ctx.setLineDash([4, 8]);
     ctx.beginPath();
-    ctx.arc(cx, cy, radius + 18, 0, Math.PI * 2);
+    ctx.arc(cx, cy, radius + 16, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.setLineDash([]);
 
-    // 4. Plot the 5 Constellations & 23 Stars inside the circle
-    const cColors = new Map(config.constellations.map(c => [c.id, c.color]));
+    ctx.beginPath();
+    ctx.moveTo(cx - radius - 24, cy);
+    ctx.lineTo(cx + radius + 24, cy);
+    ctx.moveTo(cx, cy - radius - 24);
+    ctx.lineTo(cx, cy + radius + 24);
+    ctx.stroke();
+
     const pts = config.stars.map((s) => {
-        // Normalize yaw (-PI..PI) and pitch (-0.4..0.7) inside the circle
         const nx = (s.yaw / 2.2) * (radius * 0.72);
         const ny = -(s.pitch / 0.8) * (radius * 0.65);
-        return {
-            ...s,
-            px: cx + nx,
-            py: cy + ny + 25,
-            color: cColors.get(s.constellationId) || "#ffd9a0"
-        };
+        return { ...s, px: cx + nx, py: cy + ny + 25 };
     });
 
-    // Connect constellation lines
     config.constellations.forEach(c => {
         const group = pts.filter(p => p.constellationId === c.id);
-        ctx.strokeStyle = c.color;
-        ctx.globalAlpha = 0.52;
-        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = "rgba(223, 185, 122, 0.45)";
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        group.forEach((p, idx) => {
-            if (idx === 0) ctx.moveTo(p.px, p.py);
-            else ctx.lineTo(p.px, p.py);
-        });
-        if (c.id === "crown-23" && group.length === 3) {
-            ctx.lineTo(group[0].px, group[0].py);
-        }
+        group.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.px, p.py) : ctx.lineTo(p.px, p.py));
+        if (c.id === "crown-23" && group.length === 3) ctx.lineTo(group[0].px, group[0].py);
         ctx.stroke();
     });
-    ctx.globalAlpha = 1;
 
-    // Draw stars
     pts.forEach(p => {
-        const sz = p.type === "signature" ? 18 : 9;
-        const g = ctx.createRadialGradient(p.px, p.py, 0, p.px, p.py, sz);
-        g.addColorStop(0, "#ffffff");
-        g.addColorStop(0.35, p.color);
-        g.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = g;
+        ctx.fillStyle = p.type === "signature" ? "#dfb97a" : "#f2ede4";
         ctx.beginPath();
-        ctx.arc(p.px, p.py, sz, 0, Math.PI * 2);
+        ctx.arc(p.px, p.py, p.type === "signature" ? 4.5 : 2.5, 0, Math.PI * 2);
         ctx.fill();
     });
 
-    // 5. Typography
     ctx.textAlign = "center";
-    ctx.fillStyle = "rgba(255, 217, 160, 0.85)";
-    ctx.font = "500 22px 'Plus Jakarta Sans', system-ui, sans-serif";
-    ctx.fillText("TWENTY-THREE CONSTELLATIONS OF US", cx, 130);
+    ctx.fillStyle = "rgba(223, 185, 122, 0.82)";
+    ctx.font = "500 18px 'JetBrains Mono', monospace";
+    ctx.fillText("22°34' N  ·  88°21' E  ·  CELESTIAL PLATE XXIII", cx, 122);
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "600 76px 'Cormorant Garamond', Georgia, serif";
-    ctx.fillText(`${config.recipientName} • XXIII`, cx, 1020);
+    ctx.fillStyle = "#f2ede4";
+    ctx.font = "500 72px 'Cormorant Garamond', Georgia, serif";
+    ctx.fillText(`${config.recipientName}, XXIII`, cx, 1005);
 
-    ctx.fillStyle = "rgba(255, 194, 211, 0.9)";
-    ctx.font = "400 28px 'Plus Jakarta Sans', system-ui, sans-serif";
-    ctx.fillText("DECEMBER 22, 2026  •  KOLKATA SKY", cx, 1078);
+    ctx.fillStyle = "rgba(242, 237, 228, 0.72)";
+    ctx.font = "400 20px 'JetBrains Mono', monospace";
+    ctx.fillText("22 DECEMBER 2026  ·  KOLKATA", cx, 1062);
 
-    ctx.fillStyle = "rgba(255, 217, 160, 0.78)";
-    ctx.font = "500 20px 'Plus Jakarta Sans', system-ui, sans-serif";
-    ctx.fillText("FIRST MET MAR 17, 2025  •  PROPOSED AUG 26, 2025", cx, 1118);
+    ctx.fillStyle = "rgba(223, 185, 122, 0.85)";
+    ctx.font = "400 17px 'JetBrains Mono', monospace";
+    ctx.fillText("FIRST MET 17 MAR 2025  ·  PROPOSED 26 AUG 2025", cx, 1106);
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
-    ctx.font = "italic 34px 'Cormorant Garamond', Georgia, serif";
+    ctx.fillStyle = "rgba(242, 237, 228, 0.78)";
+    ctx.font = "italic 32px 'Cormorant Garamond', Georgia, serif";
     ctx.fillText(`“${config.finale.keepsakeDedication}”`, cx, 1185);
 
     if (savedWish) {
-        ctx.fillStyle = "rgba(255, 194, 211, 0.88)";
-        ctx.font = "400 24px 'Plus Jakarta Sans', system-ui, sans-serif";
+        ctx.fillStyle = "rgba(223, 185, 122, 0.88)";
+        ctx.font = "400 21px 'Inter', system-ui, sans-serif";
         const trimmed = savedWish.length > 62 ? savedWish.slice(0, 59) + "..." : savedWish;
-        ctx.fillText(`Wish: “${trimmed}”`, cx, 1234);
+        ctx.fillText(`Wish: “${trimmed}”`, cx, 1236);
     }
 
-    ctx.fillStyle = "rgba(255, 217, 160, 0.8)";
-    ctx.font = "500 24px 'Plus Jakarta Sans', system-ui, sans-serif";
-    ctx.fillText(`With love, ${config.senderName}`, cx, 1285);
+    ctx.fillStyle = "rgba(242, 237, 228, 0.68)";
+    ctx.font = "400 18px 'JetBrains Mono', monospace";
+    ctx.fillText(`— ${config.senderName.toUpperCase()}`, cx, 1292);
 
-    // Thin outer border
-    ctx.strokeStyle = "rgba(255, 217, 160, 0.25)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(42, 42, w - 84, h - 84);
+    ctx.strokeStyle = "rgba(242, 237, 228, 0.16)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(44, 44, w - 88, h - 88);
 
-    // Trigger download
     const dataUrl = canvas.toDataURL("image/png");
     const a = document.createElement("a");
     a.href = dataUrl;
-    a.download = `${config.recipientName}-23rd-Sky.png`;
+    a.download = `${config.recipientName}-Plate-XXIII.png`;
     document.body.appendChild(a);
     a.click();
     a.remove();
