@@ -113,9 +113,10 @@ export class Sky3DEngine {
     }
 
     _buildUniverse() {
-        // 1. Background 3D deep field stars across the entire sphere
+        // 1. Background 3D deep field stars across the entire sphere (leaner count on mobile for instant 60fps)
         const palette = ["white", "white", "white", "gold", "rose", "lavender", "aqua"];
-        for (let i = 0; i < 2200; i++) {
+        const bgCount = Math.min(this.width, this.height) < 640 ? 1100 : 2100;
+        for (let i = 0; i < bgCount; i++) {
             const u = Math.random();
             const v = Math.random();
             const yaw = u * Math.PI * 2 - Math.PI;

@@ -269,9 +269,35 @@
         document.body.appendChild(btn);
     });
 
+    let prefetched = false;
+    function prefetchChapter23() {
+        if (prefetched) return;
+        prefetched = true;
+        const base = location.pathname.replace(/\/(?:[^/]+\.html)?$/, "");
+        const assets = [
+            base + "/23/index.html",
+            base + "/23/config.js",
+            base + "/23/css/styles.css",
+            base + "/23/js/app.js",
+            base + "/23/js/sky3d.js",
+            base + "/23/js/audio.js",
+            base + "/23/assets/images/puzzle.jpg",
+            base + "/23/assets/images/timeline/01-20251222.jpg",
+            base + "/23/assets/images/timeline/02-20251222.jpg",
+            base + "/23/assets/images/timeline/03-20251222.jpg"
+        ];
+        assets.forEach(function (href) {
+            const link = document.createElement("link");
+            link.rel = "prefetch";
+            link.href = href;
+            document.head.appendChild(link);
+        });
+    }
+
     window.EasterEgg23 = {
         openPortal: openPortalModal,
         launchWarp: launchWarp,
-        runTreeTo23Transition: runTreeTo23Transition
+        runTreeTo23Transition: runTreeTo23Transition,
+        prefetchChapter23: prefetchChapter23
     };
 })();

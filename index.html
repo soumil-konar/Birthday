@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>For Pritha</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;1,700&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;1,700&display=swap"></noscript>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;1,700&display=swap');
-
         body, html {
             margin: 0;
             padding: 0;
@@ -336,6 +338,9 @@
             if (Math.sqrt(dx*dx + dy*dy) < 100) {
                 initAudio();
                 if (window.startMusic) { window.startMusic(); }
+                if (window.EasterEgg23 && window.EasterEgg23.prefetchChapter23) {
+                    window.EasterEgg23.prefetchChapter23();
+                }
                 state.phase = 'falling';
                 instruction.style.opacity = 0;
             }
@@ -347,7 +352,7 @@
     animate();
 </script>
 
-<audio id="bg-music" loop>
+<audio id="bg-music" loop preload="metadata" playsinline>
     <source src="music/background.mp3" type="audio/mpeg">
 </audio>
 <script src="music/music.js"></script>

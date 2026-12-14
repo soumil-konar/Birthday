@@ -76,6 +76,15 @@ export function renderTimelineExperience({
         dateEl.textContent = photo.date;
         capEl.textContent = photo.caption;
         fill.style.width = `${(((currentIndex + 1) / photos.length) * 100).toFixed(1)}%`;
+
+        // Preload upcoming slides for zero-flicker transitions
+        [1, 2].forEach(offset => {
+            const nextPhoto = photos[(currentIndex + offset) % photos.length];
+            if (nextPhoto) {
+                const pre = new Image();
+                pre.src = nextPhoto.src;
+            }
+        });
     }
 
     function renderReelView() {
@@ -83,7 +92,7 @@ export function renderTimelineExperience({
         stage.innerHTML = `
             <div class="tl-reel-frame" id="tl-reel-frame">
                 <div class="tl-media-box">
-                    <img id="tl-active-img" src="${photos[currentIndex].src}" alt="" class="is-kenburns" />
+                    <img id="tl-active-img" src="${photos[currentIndex].src}" decoding="async" alt="" class="is-kenburns" />
                     <div class="tl-media-gradient"></div>
                     <div class="tl-overlay-meta">
                         <span class="tl-ch-tag" id="tl-ch-tag"></span>
