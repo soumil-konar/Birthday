@@ -63,7 +63,7 @@ def verify_repo(root: str) -> None:
         assert os.path.exists(full) and os.path.getsize(full) > 0, f"Missing image: 23/{rel}"
 
     star_ids = [int(x) for x in re.findall(r"^\s*id:\s*(\d+),", cfg, re.M)]
-    assert star_ids == list(range(1, 24)), f"Expected star IDs 1..23, got {star_ids}"
+    assert star_ids == list(range(1, 28)), f"Expected star IDs 1..27, got {star_ids}"
 
     # Verify DOM IDs & ES module imports in 23/
     with open(os.path.join(b23, "index.html"), encoding="utf-8") as f:

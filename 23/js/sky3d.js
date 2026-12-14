@@ -49,7 +49,7 @@ export class Sky3DEngine {
         this.burstParticles = [];
         this.interactiveStars = [];
         this.constellationEdges = [];
-        this.nameGlyphs = [];
+        this.constellationMap = new Map();
         this.meridianRings = [];
         this.projectedStars = [];
 
@@ -155,70 +155,35 @@ export class Sky3DEngine {
             this.petals.push(this._makePetal(true));
         }
 
-        // 5. Interactive 23 stars from config
-        const constellationMap = new Map(this.config.constellations.map(c => [c.id, c]));
+        // 5. Interactive PRITHA stars from config
+        this.constellationMap = new Map(this.config.constellations.map(c => [c.id, c]));
         this.interactiveStars = this.config.stars.map(star => {
             const world = this._sphericalToWorld(star.yaw, star.pitch, star.dist);
-            const cInfo = constellationMap.get(star.constellationId);
+            const cInfo = this.constellationMap.get(star.constellationId);
             return {
                 ...star,
                 ...world,
-                color: cInfo ? cInfo.color : "#dfb97a",
+                color: cInfo ? cInfo.color : "#f5cf95",
                 pulsePhase: Math.random() * Math.PI * 2
             };
         });
 
-        // 6. Constellation edges
+        // 6. Explicit constellation edges spelling P · R · I · T · H · A
+        const starById = new Map(this.interactiveStars.map(s => [s.id, s]));
+        this.constellationEdges = [];
         this.config.constellations.forEach(c => {
-            const stars = this.interactiveStars.filter(s => s.constellationId === c.id);
-            for (let i = 0; i < stars.length - 1; i++) {
+            const cStars = this.interactiveStars.filter(s => s.constellationId === c.id);
+            const pairs = Array.isArray(c.edges)
+                ? c.edges.map(([aId, bId]) => [starById.get(aId), starById.get(bId)]).filter(([a, b]) => a && b)
+                : cStars.slice(0, -1).map((s, i) => [s, cStars[i + 1]]);
+            pairs.forEach(([a, b]) => {
                 this.constellationEdges.push({
                     constellationId: c.id,
                     color: c.color,
-                    a: stars[i],
-                    b: stars[i + 1]
+                    a,
+                    b
                 });
-            }
-            if (c.id === "crown-23" && stars.length === 3) {
-                this.constellationEdges.push({
-                    constellationId: c.id,
-                    color: c.color,
-                    a: stars[2],
-                    b: stars[0]
-                });
-            }
-        });
-
-        // 7. Celestial calligraphy spelling PRITHA high in the sky
-        this._buildNameConstellation((this.config.recipientName || "PRITHA").toUpperCase());
-    }
-
-    _buildNameConstellation(name) {
-        const glyphs = {
-            P: [[[0,0],[0,1],[0.6,1],[0.7,0.75],[0.6,0.5],[0,0.5]]],
-            R: [[[0,0],[0,1],[0.6,1],[0.7,0.75],[0.6,0.5],[0,0.5]], [[0.3,0.5],[0.75,0]]],
-            I: [[[0.1,1],[0.6,1]], [[0.35,1],[0.35,0]], [[0.1,0],[0.6,0]]],
-            T: [[[0,1],[0.75,1]], [[0.375,1],[0.375,0]]],
-            H: [[[0,0],[0,1]], [[0.7,0],[0.7,1]], [[0,0.5],[0.7,0.5]]],
-            A: [[[0,0],[0.35,1],[0.7,0]], [[0.14,0.38],[0.56,0.38]]]
-        };
-        const letters = [...name].filter(ch => glyphs[ch]);
-        const letterSpacing = 0.145;
-        const totalSpan = (letters.length - 1) * letterSpacing;
-        const startYaw = -totalSpan * 0.5 - 0.04;
-        const basePitch = 0.56;
-        const scaleYaw = 0.092;
-        const scalePitch = 0.105;
-
-        this.nameGlyphs = [];
-        letters.forEach((ch, idx) => {
-            const ox = startYaw + idx * letterSpacing;
-            const strokes = glyphs[ch].map(stroke =>
-                stroke.map(([lx, ly]) =>
-                    this._sphericalToWorld(ox + lx * scaleYaw, basePitch + ly * scalePitch, 540)
-                )
-            );
-            this.nameGlyphs.push({ ch, strokes });
+            });
         });
     }
 
@@ -332,7 +297,7 @@ export class Sky3DEngine {
         this.canvas.addEventListener("wheel", e => {
             if (!this.ignited) return;
             e.preventDefault();
-            this.camera.targetFov = Math.max(48, Math.min(80, this.camera.targetFov + e.deltaY * 0.03));
+            this.camera.targetFov = Math.max(40, Math.min(96, this.camera.targetFov + e.deltaY * 0.03));
         }, { passive: false });
     }
 
@@ -348,8 +313,9 @@ export class Sky3DEngine {
     ignite() {
         this.ignited = true;
         this.camera.warpSpeed = 0.8;
-        this.camera.targetFov = this.width < 700 ? 72 : 64;
-        this.flyTo(-0.55, 0.05);
+        this.camera.targetFov = this.width < 700 ? 54 : 50;
+        const firstC = this.config.constellations?.[0];
+        this.flyTo(firstC ? firstC.centerYaw : -0.54, firstC ? firstC.centerPitch : 0.17);
         this.spawnShootingStar();
     }
 
@@ -365,7 +331,8 @@ export class Sky3DEngine {
     }
 
     flyToName() {
-        this.flyTo(0, 0.58, null);
+        this.camera.targetFov = this.width < 700 ? 90 : 78;
+        this.flyTo(0, 0.17, null);
     }
 
     setLanternMode(enabled) {
@@ -388,11 +355,15 @@ export class Sky3DEngine {
     }
 
     flyToStar(star) {
+        if (this.camera.targetFov > 72) {
+            this.camera.targetFov = this.width < 700 ? 54 : 50;
+        }
         this.flyTo(star.yaw, star.pitch, star.id);
-        this.spawnStarBurst(star.x, star.y, star.z, "#dfb97a", 14);
+        this.spawnStarBurst(star.x, star.y, star.z, "#f2a7b8", 14);
     }
 
     flyToConstellation(constellation) {
+        this.camera.targetFov = this.width < 700 ? 54 : 50;
         this.flyTo(constellation.centerYaw, constellation.centerPitch, null);
     }
 
@@ -782,15 +753,50 @@ export class Sky3DEngine {
             }
         }
 
+        const allCompleted = this.nameFullyLit || (!this.sneakPeekActive && this.visitedIds.size >= this.config.stars.length);
+        const completedLetters = new Set();
+        this.config.constellations.forEach(c => {
+            if (allCompleted) {
+                completedLetters.add(c.id);
+                return;
+            }
+            if (this.sneakPeekActive) return;
+            const cStars = this.interactiveStars.filter(s => s.constellationId === c.id);
+            if (cStars.length > 0 && cStars.every(s => this.visitedIds.has(s.id))) {
+                completedLetters.add(c.id);
+            }
+        });
+
+        // PRITHA letter constellations: edges glow as each letter is discovered and blaze gold-rose on completion
         for (const edge of this.constellationEdges) {
             const pa = projectedMap.get(edge.a.id);
             const pb = projectedMap.get(edge.b.id);
             if (!pa || !pb) continue;
-            const both = !this.sneakPeekActive && this.visitedIds.has(edge.a.id) && this.visitedIds.has(edge.b.id);
+            const letterDone = completedLetters.has(edge.constellationId);
+            const aOpen = !(this.sneakPeekActive && !this.sneakPeekIds.has(edge.a.id)) && this.visitedIds.has(edge.a.id);
+            const bOpen = !(this.sneakPeekActive && !this.sneakPeekIds.has(edge.b.id)) && this.visitedIds.has(edge.b.id);
+            const both = aOpen && bOpen;
+            const either = aOpen || bOpen;
+
             ctx.save();
-            ctx.strokeStyle = both ? "rgba(228, 193, 132, 0.78)" : "rgba(244, 239, 230, 0.30)";
-            ctx.lineWidth = both ? 1.45 : 0.85;
-            if (!both) ctx.setLineDash([4, 5]);
+            if (letterDone) {
+                const pulse = 0.86 + 0.14 * Math.sin(t * 2.2);
+                ctx.shadowColor = "rgba(242, 167, 184, 0.55)";
+                ctx.shadowBlur = 10;
+                ctx.strokeStyle = `rgba(245, 207, 149, ${0.92 * pulse})`;
+                ctx.lineWidth = 2.1;
+            } else if (both) {
+                ctx.strokeStyle = "rgba(242, 167, 184, 0.8)";
+                ctx.lineWidth = 1.6;
+            } else if (either) {
+                ctx.strokeStyle = "rgba(245, 207, 149, 0.44)";
+                ctx.lineWidth = 1.1;
+                ctx.setLineDash([5, 4]);
+            } else {
+                ctx.strokeStyle = "rgba(255, 245, 238, 0.28)";
+                ctx.lineWidth = 0.95;
+                ctx.setLineDash([4, 5]);
+            }
             ctx.beginPath();
             ctx.moveTo(pa.sx, pa.sy);
             ctx.lineTo(pb.sx, pb.sy);
@@ -798,75 +804,28 @@ export class Sky3DEngine {
             ctx.restore();
         }
 
-        // PRITHA celestial star-calligraphy: lights up letter by letter and blazes when complete
-        if (this.nameGlyphs.length > 0) {
-            const groups = [
-                [1, 2, 3, 4, 5],
-                [6, 7, 8, 9, 10],
-                [11, 12, 13, 14, 15],
-                [16, 17, 18, 19, 20],
-                [21, 22],
-                [23]
-            ];
-            const allLit = this.nameFullyLit || (!this.sneakPeekActive && this.visitedIds.size >= this.config.stars.length);
-
-            ctx.save();
-            this.nameGlyphs.forEach((letter, lIdx) => {
-                const groupIds = groups[lIdx] || [];
-                const hitCount = this.sneakPeekActive ? 0 : groupIds.filter(id => this.visitedIds.has(id)).length;
-                const letterLit = allLit || (groupIds.length > 0 && hitCount === groupIds.length);
-                const letterPartial = !letterLit && hitCount > 0;
-                const glowPulse = letterLit ? (0.85 + 0.15 * Math.sin(t * 2.4 + lIdx * 0.6)) : 1;
-
-                for (const stroke of letter.strokes) {
-                    const pts = stroke.map(pt => this._project(pt.x, pt.y, pt.z, camYaw, camPitch, focal)).filter(Boolean);
-                    if (pts.length < 2) continue;
-
-                    ctx.strokeStyle = letterLit
-                        ? `rgba(235, 200, 138, ${0.88 * glowPulse})`
-                        : (letterPartial ? "rgba(228, 193, 132, 0.44)" : "rgba(244, 239, 230, 0.18)");
-                    ctx.lineWidth = letterLit ? 1.8 : 0.85;
-                    ctx.beginPath();
-                    pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy));
-                    ctx.stroke();
-
-                    for (const p of pts) {
-                        if (letterLit) {
-                            ctx.globalAlpha = 0.85 * glowPulse;
-                            ctx.drawImage(this.sprites.brass, p.sx - 12, p.sy - 12, 24, 24);
-                        }
-                        ctx.globalAlpha = 1;
-                        ctx.fillStyle = letterLit ? "#fff9eb" : (letterPartial ? "rgba(235, 200, 138, 0.78)" : "rgba(244, 239, 230, 0.42)");
-                        ctx.beginPath();
-                        ctx.arc(p.sx, p.sy, letterLit ? 2.6 : 1.5, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                }
-            });
-            ctx.restore();
-        }
-
-        // 9. Draw interactive 23 stars (crisp pinpoint cores + subtle diffraction spikes)
+        // 9. Draw interactive PRITHA stars
         for (const item of this.projectedStars) {
             const { star, sx, sy, scale } = item;
             const isSignature = star.type === "signature";
             const isSealed = this.sneakPeekActive && !this.sneakPeekIds.has(star.id);
-            const isVisited = !isSealed && this.visitedIds.has(star.id);
+            const isVisited = !isSealed && (allCompleted || this.visitedIds.has(star.id));
+            const letterDone = completedLetters.has(star.constellationId);
             const isHovered = this.hoveredStar && this.hoveredStar.id === star.id;
             const isFocused = this.focusedStarId === star.id;
             const pulse = 1 + Math.sin(t * 2.2 + star.pulsePhase) * 0.12 + energy.bass * 0.14;
 
-            const haloSize = (isSignature ? 22 : 12) * Math.min(1.45, Math.max(0.8, scale * 0.65)) * pulse * (isHovered ? 1.25 : 1);
-            const sprite = isSealed ? this.sprites.ivory : this.sprites.brass;
+            const haloSize = (isSignature ? 22 : (letterDone ? 15 : 12)) * Math.min(1.45, Math.max(0.8, scale * 0.65)) * pulse * (isHovered ? 1.25 : 1);
+            const sprite = isSealed ? this.sprites.ivory : (letterDone ? this.sprites.rose : this.sprites.brass);
 
-            ctx.globalAlpha = isSealed ? (isHovered ? 0.72 : 0.48) : (isVisited ? 0.98 : 0.86);
+            ctx.globalAlpha = isSealed ? (isHovered ? 0.72 : 0.48) : (letterDone || isVisited ? 0.98 : 0.86);
             ctx.drawImage(sprite, sx - haloSize, sy - haloSize, haloSize * 2, haloSize * 2);
 
             // Pinpoint luminous core
             ctx.globalCompositeOperation = "source-over";
             ctx.fillStyle = isSealed ? "rgba(224, 228, 240, 0.78)" : "#fffcf5";
             ctx.beginPath();
-            ctx.arc(sx, sy, isSignature ? 3.2 : 2.2, 0, Math.PI * 2);
+            ctx.arc(sx, sy, isSignature ? 3.3 : (letterDone ? 2.5 : 2.2), 0, Math.PI * 2);
             ctx.fill();
 
             if (isSignature) {

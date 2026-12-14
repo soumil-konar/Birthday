@@ -114,7 +114,7 @@ function initPrologue() {
     const forcePreview = params.get("preview") === "1";
 
     el.prologueEyebrow.textContent = config.prologue.eyebrow;
-    el.prologueTitle.innerHTML = "23 Stars for <em>You</em>";
+    el.prologueTitle.innerHTML = "Written in <em>Stars</em>";
     el.prologueSubtitle.textContent = from22
         ? config.prologue.subtitleFrom22
         : config.prologue.subtitleDefault;
@@ -150,7 +150,7 @@ function initPrologue() {
             state.isSneakPeek = true;
             sky.setSneakPeek(true, [...state.sneakPeekIds]);
             if (cdCaption) cdCaption.textContent = "Until December 22, Midnight";
-            el.prologueSubtitle.textContent = "A week ahead of December 22: five preview plates, your 22nd birthday frames, and the night sky are open.";
+            el.prologueSubtitle.textContent = "A sneak peek ahead of December 22: a few stars from her name, your 22nd birthday photos, and the night sky are open.";
             el.igniteCta.textContent = "Open Sneak Peek ♥";
             el.crownShortcutBtn.textContent = "Dec 22";
         } else {
@@ -169,7 +169,7 @@ function initPrologue() {
                 el.igniteBtn.disabled = false;
                 el.igniteCta.disabled = false;
                 el.igniteCta.textContent = config.prologue.cta;
-                el.crownShortcutBtn.textContent = "Dec 22 Finale";
+                el.crownShortcutBtn.textContent = "Make a Wish";
                 updateProgressUI();
                 updateOrbitCounter();
                 if (state.ignited) {
@@ -238,8 +238,9 @@ function updateOrbitCounter() {
                 ? `${meetDays}d · Mar 17`
                 : `${meetDays}d · Mar 17 / ${propDays}d · Aug 26`;
             if (el.atlasMilestones) {
+                const remainingCount = config.stars.length - state.sneakPeekIds.size;
                 const spLine = state.isSneakPeek
-                    ? `<br>Preview active · 18 plates unlock 22 Dec 00:00`
+                    ? `<br>Sneak peek open · ${remainingCount} stars unlock Dec 22 ♥`
                     : "";
                 el.atlasMilestones.innerHTML = `${meetDays} days since 17 Mar 2025<br>${propDays} days since 26 Aug 2025${spLine}`;
             }
@@ -263,6 +264,14 @@ function markVisited(starId) {
         state.visited.add(starId);
         localStorage.setItem(VISITED_STORAGE_KEY, JSON.stringify([...state.visited]));
         sky.setVisited(state.visited);
+
+        const star = config.stars.find(s => s.id === starId);
+        if (star && !state.isSneakPeek) {
+            const cStars = config.stars.filter(s => s.constellationId === star.constellationId);
+            if (cStars.length > 0 && cStars.every(s => state.visited.has(s.id))) {
+                audio.playIgniteChord();
+            }
+        }
     }
     updateProgressUI();
 }
@@ -295,9 +304,10 @@ function updateProgressUI() {
     } else {
         el.nextStarBtn.textContent = state.isSneakPeek
             ? "Preview Complete · Dec 22"
-            : "All 23 Lit · Look Up ♥";
+            : `All ${pool.length} Lit · See PRITHA ♥`;
     }
 
+    refreshActiveTab();
     renderAtlasList();
 }
 
@@ -309,7 +319,7 @@ function buildConstellationTabs() {
         btn.className = "const-tab" + (c.id === state.activeConstellationId ? " is-active" : "");
         btn.style.setProperty("--tab-color", c.color);
         btn.dataset.id = c.id;
-        btn.innerHTML = `<span class="const-tab-dot"></span><span>${c.roman}. ${c.name}</span>`;
+        btn.innerHTML = `<span class="const-tab-dot"></span><span>${c.roman} · ${c.shortName || c.name}</span>`;
         btn.addEventListener("click", () => {
             state.activeConstellationId = c.id;
             refreshActiveTab();
@@ -318,11 +328,19 @@ function buildConstellationTabs() {
         });
         el.constellationTabs.appendChild(btn);
     });
+    refreshActiveTab();
 }
 
 function refreshActiveTab() {
     [...el.constellationTabs.children].forEach(btn => {
-        btn.classList.toggle("is-active", btn.dataset.id === state.activeConstellationId);
+        const cid = btn.dataset.id;
+        btn.classList.toggle("is-active", cid === state.activeConstellationId);
+        if (!state.isSneakPeek) {
+            const cStars = config.stars.filter(s => s.constellationId === cid);
+            btn.classList.toggle("is-complete", cStars.length > 0 && cStars.every(s => state.visited.has(s.id)));
+        } else {
+            btn.classList.remove("is-complete");
+        }
     });
 }
 
@@ -333,7 +351,7 @@ function renderAtlasList() {
         const heading = document.createElement("div");
         heading.className = "atlas-group-title";
         heading.style.color = c.color;
-        heading.textContent = `${c.roman}. ${c.name}`;
+        heading.textContent = `${c.roman} — ${c.name}`;
         group.appendChild(heading);
 
         const stars = config.stars.filter(s => s.constellationId === c.id);
@@ -1238,9 +1256,9 @@ function renderCakeModal(star) {
             finaleBtn.className = "primary-pill-btn";
             finaleBtn.textContent = "Your Final Surprises →";
             finaleBtn.addEventListener("click", () => {
-                const s23 = config.stars.find(s => s.id === 23);
+                const finaleStar = config.stars.find(s => s.kind === "finale");
                 closeModal();
-                if (s23) flyAndOpenStar(s23);
+                if (finaleStar) flyAndOpenStar(finaleStar);
             });
 
             actions.appendChild(relightBtn);
@@ -1551,8 +1569,8 @@ el.audioBtn.addEventListener("click", () => {
 
 el.timelineQuickBtn.addEventListener("click", () => {
     haptics.tap();
-    const s11 = config.stars.find(s => s.id === 11);
-    if (s11) flyAndOpenStar(s11);
+    const timelineStar = config.stars.find(s => s.kind === "timeline");
+    if (timelineStar) flyAndOpenStar(timelineStar);
 });
 
 el.lanternModeBtn.addEventListener("click", () => {
@@ -1600,7 +1618,7 @@ el.nextStarBtn.addEventListener("click", () => {
 });
 
 el.crownShortcutBtn.addEventListener("click", () => {
-    const targetStar = config.stars.find(s => s.id === 22) || config.stars[config.stars.length - 1];
+    const targetStar = config.stars.find(s => s.kind === "cake") || config.stars[config.stars.length - 1];
     flyAndOpenStar(targetStar);
 });
 

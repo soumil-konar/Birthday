@@ -404,6 +404,16 @@ html, body {
     background: rgba(242, 167, 184, 0.16);
 }
 
+.const-tab.is-complete {
+    border-color: rgba(245, 207, 149, 0.52);
+    color: var(--gold);
+}
+
+.const-tab.is-complete .const-tab-dot {
+    background: var(--gold);
+    box-shadow: 0 0 6px var(--gold);
+}
+
 .const-tab-dot {
     width: 5px;
     height: 5px;
@@ -1490,7 +1500,13 @@ html, body {
         text-align: center;
     }
     .constellation-tabs {
-        justify-content: flex-start;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+    .const-tab {
+        padding: 5px 10px;
+        font-size: 0.72rem;
     }
     .guide-row {
         width: 100%;
@@ -1502,7 +1518,7 @@ html, body {
         flex: 1;
     }
     .whisper-card {
-        bottom: calc(max(14px, env(safe-area-inset-bottom)) + 108px);
+        bottom: calc(max(14px, env(safe-area-inset-bottom)) + 132px);
     }
     .modal-shell {
         padding: 20px 16px max(18px, env(safe-area-inset-bottom));

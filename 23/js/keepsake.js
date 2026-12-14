@@ -56,20 +56,26 @@ export function generateKeepsakePoster(config, savedWish = "") {
     ctx.stroke();
 
     const pts = config.stars.map((s) => {
-        const nx = (s.yaw / 2.2) * (radius * 0.72);
-        const ny = -(s.pitch / 0.8) * (radius * 0.65);
-        return { ...s, px: cx + nx, py: cy + ny + 25 };
+        const nx = (s.yaw / 0.72) * (radius * 0.76);
+        const ny = -((s.pitch - 0.17) / 0.36) * (radius * 0.42);
+        return { ...s, px: cx + nx, py: cy + ny };
     });
+    const ptById = new Map(pts.map(p => [p.id, p]));
 
-    config.constellations.forEach(c => {
+    config.constellations.forEach((c, cIdx) => {
         const group = pts.filter(p => p.constellationId === c.id);
-        ctx.strokeStyle = c.id === "seed-of-22"
-            ? "rgba(242, 167, 184, 0.56)"
-            : "rgba(245, 207, 149, 0.48)";
-        ctx.lineWidth = 1.3;
+        const pairs = Array.isArray(c.edges)
+            ? c.edges.map(([aId, bId]) => [ptById.get(aId), ptById.get(bId)]).filter(([a, b]) => a && b)
+            : group.slice(0, -1).map((p, idx) => [p, group[idx + 1]]);
+        ctx.strokeStyle = cIdx % 2 === 0
+            ? "rgba(242, 167, 184, 0.72)"
+            : "rgba(245, 207, 149, 0.72)";
+        ctx.lineWidth = 2.0;
         ctx.beginPath();
-        group.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.px, p.py) : ctx.lineTo(p.px, p.py));
-        if (c.id === "crown-23" && group.length === 3) ctx.lineTo(group[0].px, group[0].py);
+        pairs.forEach(([a, b]) => {
+            ctx.moveTo(a.px, a.py);
+            ctx.lineTo(b.px, b.py);
+        });
         ctx.stroke();
     });
 
@@ -83,7 +89,7 @@ export function generateKeepsakePoster(config, savedWish = "") {
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(242, 167, 184, 0.92)";
     ctx.font = "500 18px 'Inter', system-ui, sans-serif";
-    ctx.fillText("23 STARS FOR PRITHA  ·  22 DECEMBER 2026", cx, 122);
+    ctx.fillText("27 STARS SPELLING PRITHA  ·  22 DECEMBER 2026", cx, 122);
 
     ctx.fillStyle = "#fff8f2";
     ctx.font = "italic 600 76px 'Cormorant Garamond', Georgia, serif";
