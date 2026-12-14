@@ -56,8 +56,8 @@ export function generateKeepsakePoster(config, savedWish = "") {
     ctx.stroke();
 
     const pts = config.stars.map((s) => {
-        const nx = (s.yaw / 0.72) * (radius * 0.76);
-        const ny = -((s.pitch - 0.17) / 0.36) * (radius * 0.42);
+        const nx = (s.yaw / 1.24) * (radius * 0.84);
+        const ny = -((s.pitch - 0.22) / 0.46) * (radius * 0.42);
         return { ...s, px: cx + nx, py: cy + ny };
     });
     const ptById = new Map(pts.map(p => [p.id, p]));
@@ -89,7 +89,7 @@ export function generateKeepsakePoster(config, savedWish = "") {
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(242, 167, 184, 0.92)";
     ctx.font = "500 18px 'Inter', system-ui, sans-serif";
-    ctx.fillText("27 STARS SPELLING PRITHA  ·  22 DECEMBER 2026", cx, 122);
+    ctx.fillText("27 STARS  ·  SIX CONSTELLATIONS  ·  22 DECEMBER 2026", cx, 122);
 
     ctx.fillStyle = "#fff8f2";
     ctx.font = "italic 600 76px 'Cormorant Garamond', Georgia, serif";

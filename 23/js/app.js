@@ -114,7 +114,7 @@ function initPrologue() {
     const forcePreview = params.get("preview") === "1";
 
     el.prologueEyebrow.textContent = config.prologue.eyebrow;
-    el.prologueTitle.innerHTML = "Written in <em>Stars</em>";
+    el.prologueTitle.innerHTML = "23, <em>Under Your Sky</em>";
     el.prologueSubtitle.textContent = from22
         ? config.prologue.subtitleFrom22
         : config.prologue.subtitleDefault;
@@ -150,7 +150,7 @@ function initPrologue() {
             state.isSneakPeek = true;
             sky.setSneakPeek(true, [...state.sneakPeekIds]);
             if (cdCaption) cdCaption.textContent = "Until December 22, Midnight";
-            el.prologueSubtitle.textContent = "A sneak peek ahead of December 22: a few stars from her name, your 22nd birthday photos, and the night sky are open.";
+            el.prologueSubtitle.textContent = "A sneak peek ahead of December 22: a few stars across the sky, your 22nd birthday photos, and the night sky are open.";
             el.igniteCta.textContent = "Open Sneak Peek ♥";
             el.crownShortcutBtn.textContent = "Dec 22";
         } else {
@@ -192,8 +192,8 @@ function initPrologue() {
         el.hudTop.classList.remove("hidden");
         el.hudBottom.classList.remove("hidden");
         el.skyHint.textContent = state.isSneakPeek
-            ? "Preview open · Drag to explore, tap lit stars"
-            : "Drag to look around · Tap any lit star";
+            ? "Preview open · Drag around, pinch or scroll out anytime"
+            : "Drag around · Tap glowing stars · Pinch or scroll out anytime";
         el.skyHint.classList.remove("hidden");
         setTimeout(() => {
             el.skyHint.style.opacity = "0";
@@ -304,7 +304,7 @@ function updateProgressUI() {
     } else {
         el.nextStarBtn.textContent = state.isSneakPeek
             ? "Preview Complete · Dec 22"
-            : `All ${pool.length} Lit · See PRITHA ♥`;
+            : `All ${pool.length} Lit · Zoom Out ♥`;
     }
 
     refreshActiveTab();
@@ -1532,7 +1532,7 @@ function renderFinaleModal(star) {
     const fwBtn = document.createElement("button");
     fwBtn.type = "button";
     fwBtn.className = "secondary-btn";
-    fwBtn.textContent = "Look Up at PRITHA";
+    fwBtn.textContent = "Zoom Out & Look Up ♥";
     fwBtn.addEventListener("click", () => {
         haptics.firework();
         sky.setNameFullyLit(true);

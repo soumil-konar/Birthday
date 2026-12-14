@@ -34,9 +34,9 @@ window.PRITHA_23_CONFIG = {
 
     prologue: {
         eyebrow: "For Pritha · December 22",
-        title: "Written in Stars",
-        subtitleFrom22: "Last year, a falling heart grew a white tree. Tonight, six constellations come together to spell your name.",
-        subtitleDefault: "Twenty-seven stars forming six constellations that spell your name.",
+        title: "23, Under Your Sky",
+        subtitleFrom22: "Last year, a falling heart grew a white tree. Tonight, its petals drift into six constellations across your sky.",
+        subtitleDefault: "Twenty-seven memories arranged across six constellations in your 23rd sky.",
         cta: "Open Your Sky ♥",
         soundNote: "Turn your sound on"
     },
@@ -96,67 +96,67 @@ window.PRITHA_23_CONFIG = {
         {
             id: "letter-p",
             letter: "P",
-            roman: "P",
+            roman: "I",
             name: "Where We Started",
-            shortName: "Start",
+            shortName: "Origins",
             color: "#f2a7b8",
-            centerYaw: -0.54,
-            centerPitch: 0.17,
+            centerYaw: -1.04,
+            centerPitch: 0.16,
             edges: [[4, 3], [3, 1], [1, 2], [2, 3]]
         },
         {
             id: "letter-r",
             letter: "R",
-            roman: "R",
+            roman: "II",
             name: "From 22 to 23",
             shortName: "22 to 23",
             color: "#f5cf95",
-            centerYaw: -0.34,
-            centerPitch: 0.17,
+            centerYaw: -0.59,
+            centerPitch: 0.22,
             edges: [[6, 8], [8, 5], [5, 7], [7, 8], [8, 9]]
         },
         {
             id: "letter-i",
             letter: "I",
-            roman: "I",
+            roman: "III",
             name: "Milestones",
             shortName: "Dates",
             color: "#f7d4c0",
-            centerYaw: -0.16,
-            centerPitch: 0.17,
+            centerYaw: -0.21,
+            centerPitch: 0.24,
             edges: [[10, 11], [11, 12]]
         },
         {
             id: "letter-t",
             letter: "T",
-            roman: "T",
+            roman: "IV",
             name: "Through the Year",
             shortName: "Our Year",
             color: "#f0c4a8",
-            centerYaw: 0.02,
-            centerPitch: 0.17,
+            centerYaw: 0.15,
+            centerPitch: 0.24,
             edges: [[13, 14], [14, 15], [14, 16]]
         },
         {
             id: "letter-h",
             letter: "H",
-            roman: "H",
+            roman: "V",
             name: "23 Wishes",
             shortName: "Wishes",
             color: "#f4e7ea",
-            centerYaw: 0.245,
-            centerPitch: 0.17,
+            centerYaw: 0.59,
+            centerPitch: 0.22,
             edges: [[17, 18], [18, 19], [22, 21], [21, 20], [18, 21]]
         },
         {
             id: "letter-a",
             letter: "A",
-            roman: "A",
-            name: "Always & For 23",
+            roman: "VI",
+            name: "For Your 23rd",
             shortName: "For 23",
             color: "#f5cf95",
-            centerYaw: 0.50,
-            centerPitch: 0.17,
+            centerYaw: 1.04,
+            centerPitch: 0.16,
             edges: [[23, 24], [24, 25], [25, 26], [26, 27], [24, 26]]
         }
     ],
@@ -169,9 +169,9 @@ window.PRITHA_23_CONFIG = {
             kind: "polaroid",
             title: "Fairy Lights",
             tag: "25 October 2025",
-            yaw: -0.60,
-            pitch: 0.36,
-            dist: 455,
+            yaw: -1.12,
+            pitch: 0.30,
+            dist: 545,
             image: "assets/images/puzzle.jpg",
             dateLabel: "25 October 2025",
             caption: "Under the fairy lights, with you.",
@@ -183,9 +183,9 @@ window.PRITHA_23_CONFIG = {
             type: "whisper",
             title: "Tollygunge",
             tag: "17 March 2025",
-            yaw: -0.47,
-            pitch: 0.27,
-            dist: 460,
+            yaw: -0.95,
+            pitch: 0.22,
+            dist: 545,
             whisper: "Tollygunge to Royal Bengal Tiger Cafe — the first afternoon my life quietly changed."
         },
         {
@@ -194,9 +194,9 @@ window.PRITHA_23_CONFIG = {
             type: "whisper",
             title: "Iced Americano",
             tag: "Our First Table",
-            yaw: -0.60,
-            pitch: 0.16,
-            dist: 462,
+            yaw: -1.12,
+            pitch: 0.14,
+            dist: 545,
             whisper: "What I ordered the very first day we sat across from each other."
         },
         {
@@ -205,9 +205,9 @@ window.PRITHA_23_CONFIG = {
             type: "whisper",
             title: "Sealdah",
             tag: "First Hand Held",
-            yaw: -0.60,
+            yaw: -1.12,
             pitch: 0.00,
-            dist: 464,
+            dist: 545,
             whisper: "Sealdah platform — the first time you reached out and held my hand right in the middle of the crowd."
         },
         {
@@ -217,9 +217,9 @@ window.PRITHA_23_CONFIG = {
             kind: "archive22",
             title: "Your 22nd Tree",
             tag: "22 December 2025",
-            yaw: -0.40,
-            pitch: 0.36,
-            dist: 455,
+            yaw: -0.68,
+            pitch: 0.40,
+            dist: 485,
             headline: "Where This Began",
             body: "A year ago you tapped a little red heart and watched 800 pink blossoms grow. Here are three moments from your 22nd birthday last December.",
             quoteFrom22: "“Hey Pritha, Happy Birthday. May God bless you and give you happiness. I love you.”",
@@ -235,9 +235,9 @@ window.PRITHA_23_CONFIG = {
             type: "whisper",
             title: "New Year & Holi",
             tag: "Dec 2025 – Mar 2026",
-            yaw: -0.40,
-            pitch: 0.00,
-            dist: 464,
+            yaw: -0.68,
+            pitch: 0.04,
+            dist: 485,
             whisper: "Stepping out of 2025 together, pink morning sunlight in January, and Holi colors in March."
         },
         {
@@ -247,9 +247,9 @@ window.PRITHA_23_CONFIG = {
             kind: "quiz",
             title: "Remember Last Year?",
             tag: "Just Us Two",
-            yaw: -0.27,
-            pitch: 0.27,
-            dist: 458,
+            yaw: -0.50,
+            pitch: 0.31,
+            dist: 485,
             intro: "Three little callbacks from last year's quiz — let's see if you still remember.",
             questions: [
                 {
@@ -278,9 +278,9 @@ window.PRITHA_23_CONFIG = {
             type: "whisper",
             title: "Size 12 & Grey",
             tag: "Your Favorites",
-            yaw: -0.40,
-            pitch: 0.16,
-            dist: 460,
+            yaw: -0.68,
+            pitch: 0.21,
+            dist: 485,
             whisper: "Size 12, grey, Manchester United, France, and our little 'what if I hadn't taken banking' joke."
         },
 
@@ -291,9 +291,9 @@ window.PRITHA_23_CONFIG = {
             kind: "vinyl",
             title: "Our Song",
             tag: "Press Play",
-            yaw: -0.26,
-            pitch: 0.00,
-            dist: 458,
+            yaw: -0.49,
+            pitch: 0.04,
+            dist: 485,
             trackTitle: "The Soundtrack of Us",
             albumNote: "The playlist from your 22nd, still playing softly underneath tonight."
         },
@@ -304,9 +304,9 @@ window.PRITHA_23_CONFIG = {
             type: "whisper",
             title: "17 March 2025",
             tag: "First Meeting Anniversary",
-            yaw: -0.16,
-            pitch: 0.00,
-            dist: 462,
+            yaw: -0.21,
+            pitch: 0.02,
+            dist: 435,
             whisper: "One whole year since Tollygunge — March 17, 2025 to March 17, 2026."
         },
         {
@@ -315,9 +315,9 @@ window.PRITHA_23_CONFIG = {
             type: "whisper",
             title: "26 August 2025",
             tag: "The Proposal",
-            yaw: -0.16,
-            pitch: 0.18,
-            dist: 460,
+            yaw: -0.21,
+            pitch: 0.24,
+            dist: 435,
             whisper: "August 26, 2025 — the day I proposed to you, and my favorite yes in this whole sky."
         },
         {
@@ -327,9 +327,9 @@ window.PRITHA_23_CONFIG = {
             kind: "timeline",
             title: "Our 365 Days",
             tag: "36 Photos",
-            yaw: -0.16,
-            pitch: 0.36,
-            dist: 456
+            yaw: -0.21,
+            pitch: 0.46,
+            dist: 435
         },
 
         // ─── T · Through the Year (13..16) ─────────────────────────────────────
@@ -339,9 +339,9 @@ window.PRITHA_23_CONFIG = {
             type: "whisper",
             title: "Sunflowers",
             tag: "Feb 2026",
-            yaw: -0.06,
-            pitch: 0.36,
-            dist: 458,
+            yaw: 0.04,
+            pitch: 0.46,
+            dist: 435,
             whisper: "You in that pink saree in January morning sunlight, and holding sunflowers in the car in February."
         },
         {
@@ -350,9 +350,9 @@ window.PRITHA_23_CONFIG = {
             type: "whisper",
             title: "Pujo Nights",
             tag: "October 2026",
-            yaw: 0.02,
-            pitch: 0.36,
-            dist: 458,
+            yaw: 0.15,
+            pitch: 0.46,
+            dist: 435,
             whisper: "Four evenings of pandal hopping, late car rides, and string lights glowing down every street."
         },
         {
@@ -361,9 +361,9 @@ window.PRITHA_23_CONFIG = {
             type: "whisper",
             title: "Yellow Flowers",
             tag: "24 October 2026",
-            yaw: 0.10,
-            pitch: 0.36,
-            dist: 458,
+            yaw: 0.26,
+            pitch: 0.46,
+            dist: 435,
             whisper: "Tiny yellow flowers tucked behind both ears — you didn't know how cute you looked."
         },
         {
@@ -372,9 +372,9 @@ window.PRITHA_23_CONFIG = {
             type: "whisper",
             title: "Sparklers",
             tag: "14 November 2026",
-            yaw: 0.02,
-            pitch: 0.00,
-            dist: 464,
+            yaw: 0.15,
+            pitch: 0.02,
+            dist: 435,
             whisper: "Two sparklers at twilight right before we sent the sky lantern up."
         },
 
@@ -385,9 +385,9 @@ window.PRITHA_23_CONFIG = {
             type: "whisper",
             title: "October Laugh",
             tag: "26 October 2026",
-            yaw: 0.17,
-            pitch: 0.00,
-            dist: 462,
+            yaw: 0.50,
+            pitch: 0.04,
+            dist: 485,
             whisper: "My favorite unposed laugh from that quiet afternoon in the cane chairs."
         },
         {
@@ -396,9 +396,9 @@ window.PRITHA_23_CONFIG = {
             type: "whisper",
             title: "Midnight Peace Signs",
             tag: "11 November 2026",
-            yaw: 0.17,
-            pitch: 0.18,
-            dist: 460,
+            yaw: 0.50,
+            pitch: 0.22,
+            dist: 485,
             whisper: "Double peace signs under the red glow of a late-night station platform."
         },
         {
@@ -408,9 +408,9 @@ window.PRITHA_23_CONFIG = {
             kind: "reasons",
             title: "23 Reasons",
             tag: "For Your 23rd",
-            yaw: 0.17,
-            pitch: 0.36,
-            dist: 456,
+            yaw: 0.50,
+            pitch: 0.40,
+            dist: 485,
             featuredImage: "assets/images/timeline/35-20261114.jpg",
             featuredCaption: "14 Nov 2026 — lighting our sky lantern together.",
             intro: "Twenty-three little things I love about you, written down so you can open them anytime.",
@@ -446,9 +446,9 @@ window.PRITHA_23_CONFIG = {
             type: "whisper",
             title: "Gentle Mornings",
             tag: "Wish for 23",
-            yaw: 0.32,
-            pitch: 0.36,
-            dist: 458,
+            yaw: 0.68,
+            pitch: 0.40,
+            dist: 485,
             whisper: "For slower mornings, warm coffee, and gentle days all through 23."
         },
         {
@@ -457,9 +457,9 @@ window.PRITHA_23_CONFIG = {
             type: "whisper",
             title: "Your Dreams",
             tag: "Wish for 23",
-            yaw: 0.32,
-            pitch: 0.18,
-            dist: 460,
+            yaw: 0.68,
+            pitch: 0.22,
+            dist: 485,
             whisper: "For everything you have quietly worked toward blooming at 23."
         },
         {
@@ -468,9 +468,9 @@ window.PRITHA_23_CONFIG = {
             type: "whisper",
             title: "More Evenings",
             tag: "Wish for 23",
-            yaw: 0.32,
-            pitch: 0.00,
-            dist: 462,
+            yaw: 0.68,
+            pitch: 0.04,
+            dist: 485,
             whisper: "Here is to more drives, good food, and lanterns together at 23."
         },
 
@@ -481,9 +481,9 @@ window.PRITHA_23_CONFIG = {
             type: "whisper",
             title: "Halfway to 23",
             tag: "22 June 2026",
-            yaw: 0.40,
+            yaw: 0.92,
             pitch: 0.00,
-            dist: 462,
+            dist: 545,
             whisper: "Halfway between your 22nd and 23rd birthdays, and still smiling in the same frames."
         },
         {
@@ -493,9 +493,9 @@ window.PRITHA_23_CONFIG = {
             kind: "letter",
             title: "My Letter to You",
             tag: "Sealed with Love",
-            yaw: 0.444,
-            pitch: 0.16,
-            dist: 456
+            yaw: 0.976,
+            pitch: 0.14,
+            dist: 545
         },
         {
             id: 25,
@@ -504,9 +504,9 @@ window.PRITHA_23_CONFIG = {
             kind: "cake",
             title: "Make a Wish",
             tag: "23 Candles",
-            yaw: 0.50,
-            pitch: 0.36,
-            dist: 452
+            yaw: 1.04,
+            pitch: 0.30,
+            dist: 545
         },
         {
             id: 26,
@@ -515,9 +515,9 @@ window.PRITHA_23_CONFIG = {
             kind: "finale",
             title: "Your Surprises",
             tag: "Finale & Clues",
-            yaw: 0.556,
-            pitch: 0.16,
-            dist: 456
+            yaw: 1.104,
+            pitch: 0.14,
+            dist: 545
         },
         {
             id: 27,
@@ -525,10 +525,10 @@ window.PRITHA_23_CONFIG = {
             type: "whisper",
             title: "Always Us",
             tag: "Forever ♥",
-            yaw: 0.60,
+            yaw: 1.16,
             pitch: 0.00,
-            dist: 462,
-            whisper: "From 22 into 23, and every year after — thank you for spelling my favorite story."
+            dist: 545,
+            whisper: "From 22 into 23, and every year after — thank you for being my favorite story ♥"
         }
     ],
 

@@ -25,11 +25,16 @@ export class Sky3DEngine {
             targetPitch: 0.08,
             fov: 66,
             targetFov: 66,
+            zoomOut: 0.18,
+            targetZoomOut: 0.18,
+            pullback: 0,
+            targetPullback: 0,
             parallaxX: 0,
             parallaxY: 0,
             autoDrift: true,
             warpSpeed: 0
         };
+        this.pinchDist = 0;
 
         this.ignited = false;
         this.lanternMode = false;
@@ -277,8 +282,15 @@ export class Sky3DEngine {
 
         this.canvas.addEventListener("touchstart", e => {
             if (e.touches.length === 1) {
+                this.pinchDist = 0;
                 const t = e.touches[0];
                 onDown(t.clientX, t.clientY);
+            } else if (e.touches.length === 2 && this.ignited) {
+                this.pointer.down = false;
+                this.pinchDist = Math.hypot(
+                    e.touches[0].clientX - e.touches[1].clientX,
+                    e.touches[0].clientY - e.touches[1].clientY
+                );
             }
         }, { passive: true });
 
@@ -286,19 +298,63 @@ export class Sky3DEngine {
             if (e.touches.length === 1) {
                 const t = e.touches[0];
                 onMove(t.clientX, t.clientY);
+            } else if (e.touches.length === 2 && this.ignited) {
+                const dist = Math.hypot(
+                    e.touches[0].clientX - e.touches[1].clientX,
+                    e.touches[0].clientY - e.touches[1].clientY
+                );
+                if (this.pinchDist > 0) {
+                    const dz = (this.pinchDist - dist) * 0.0038;
+                    this._adjustZoomOut(dz);
+                }
+                this.pinchDist = dist;
             }
         }, { passive: true });
 
         this.canvas.addEventListener("touchend", e => {
+            if (e.touches.length < 2) this.pinchDist = 0;
             const t = e.changedTouches[0];
-            if (t) onUp(t.clientX, t.clientY);
+            if (t && e.touches.length === 0) onUp(t.clientX, t.clientY);
         }, { passive: true });
 
         this.canvas.addEventListener("wheel", e => {
             if (!this.ignited) return;
             e.preventDefault();
-            this.camera.targetFov = Math.max(40, Math.min(96, this.camera.targetFov + e.deltaY * 0.03));
+            this._adjustZoomOut(e.deltaY * 0.0011);
         }, { passive: false });
+    }
+
+    _syncZoomTargets() {
+        const z = Math.max(0, Math.min(1, this.camera.targetZoomOut));
+        const isMobile = this.width < 700;
+        if (z <= 0.35) {
+            const k = z / 0.35;
+            this.camera.targetPullback = 0;
+            this.camera.targetFov = isMobile ? (40 + k * 12) : (44 + k * 8);
+        } else {
+            const t = (z - 0.35) / 0.65;
+            this.camera.targetPullback = t * (isMobile ? 520 : 500);
+            this.camera.targetFov = isMobile ? (52 + t * 40) : (52 + t * 24);
+        }
+    }
+
+    _adjustZoomOut(delta) {
+        const prev = this.camera.targetZoomOut;
+        const next = Math.max(0, Math.min(1, prev + delta));
+        const dz = next - prev;
+        this.camera.targetZoomOut = next;
+        this.camera.autoDrift = false;
+        this._syncZoomTargets();
+
+        // While zooming out past half-way, gently recenter toward the full-sky vantage point
+        if (dz > 0 && next > 0.45) {
+            const blend = Math.min(1, dz * 2.2);
+            let yawDiff = 0 - this.camera.targetYaw;
+            while (yawDiff > Math.PI) yawDiff -= Math.PI * 2;
+            while (yawDiff < -Math.PI) yawDiff += Math.PI * 2;
+            this.camera.targetYaw += yawDiff * blend;
+            this.camera.targetPitch += (0.21 - this.camera.targetPitch) * blend;
+        }
     }
 
     resize() {
@@ -308,14 +364,16 @@ export class Sky3DEngine {
         this.canvas.width = Math.floor(this.width * this.dpr);
         this.canvas.height = Math.floor(this.height * this.dpr);
         this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+        if (this.ignited) this._syncZoomTargets();
     }
 
     ignite() {
         this.ignited = true;
         this.camera.warpSpeed = 0.8;
-        this.camera.targetFov = this.width < 700 ? 54 : 50;
+        this.camera.targetZoomOut = 0.18;
+        this._syncZoomTargets();
         const firstC = this.config.constellations?.[0];
-        this.flyTo(firstC ? firstC.centerYaw : -0.54, firstC ? firstC.centerPitch : 0.17);
+        this.flyTo(firstC ? firstC.centerYaw : -1.04, firstC ? firstC.centerPitch : 0.15);
         this.spawnShootingStar();
     }
 
@@ -331,8 +389,9 @@ export class Sky3DEngine {
     }
 
     flyToName() {
-        this.camera.targetFov = this.width < 700 ? 90 : 78;
-        this.flyTo(0, 0.17, null);
+        this.camera.targetZoomOut = 1.0;
+        this._syncZoomTargets();
+        this.flyTo(0, 0.21, null);
     }
 
     setLanternMode(enabled) {
@@ -355,15 +414,17 @@ export class Sky3DEngine {
     }
 
     flyToStar(star) {
-        if (this.camera.targetFov > 72) {
-            this.camera.targetFov = this.width < 700 ? 54 : 50;
+        if (this.camera.targetZoomOut > 0.35) {
+            this.camera.targetZoomOut = 0.18;
+            this._syncZoomTargets();
         }
         this.flyTo(star.yaw, star.pitch, star.id);
         this.spawnStarBurst(star.x, star.y, star.z, "#f2a7b8", 14);
     }
 
     flyToConstellation(constellation) {
-        this.camera.targetFov = this.width < 700 ? 54 : 50;
+        this.camera.targetZoomOut = 0.18;
+        this._syncZoomTargets();
         this.flyTo(constellation.centerYaw, constellation.centerPitch, null);
     }
 
@@ -449,7 +510,7 @@ export class Sky3DEngine {
         }
     }
 
-    _project(wx, wy, wz, camYaw, camPitch, focal) {
+    _project(wx, wy, wz, camYaw, camPitch, focal, pullback = 0) {
         const cosY = Math.cos(camYaw);
         const sinY = Math.sin(camYaw);
         const x1 = wx * cosY - wz * sinY;
@@ -458,7 +519,7 @@ export class Sky3DEngine {
         const cosP = Math.cos(camPitch);
         const sinP = Math.sin(camPitch);
         const y2 = wy * cosP - z1 * sinP;
-        const z2 = wy * sinP + z1 * cosP;
+        const z2 = wy * sinP + z1 * cosP + pullback;
 
         if (z2 <= 18) return null;
         const scale = focal / z2;
@@ -504,6 +565,8 @@ export class Sky3DEngine {
         this.camera.yaw += (this.camera.targetYaw - this.camera.yaw) * ease;
         this.camera.pitch += (this.camera.targetPitch - this.camera.pitch) * ease;
         this.camera.fov += (this.camera.targetFov - this.camera.fov) * ease;
+        this.camera.zoomOut += (this.camera.targetZoomOut - this.camera.zoomOut) * ease;
+        this.camera.pullback += (this.camera.targetPullback - this.camera.pullback) * ease;
         this.camera.warpSpeed = Math.max(0, this.camera.warpSpeed - dt * 0.8);
 
         for (let i = 0; i < this.motes.length; i++) {
@@ -740,15 +803,18 @@ export class Sky3DEngine {
             return;
         }
 
-        // 8. Project interactive stars & draw fine astronomical filaments
+        // 8. Project interactive stars & draw constellation filaments
+        const pb = this.camera.pullback || 0;
+        const zoomOut = this.camera.zoomOut || 0;
+        const zoomedFarOut = zoomOut > 0.72;
         const projectedMap = new Map();
         this.projectedStars = [];
         for (const star of this.interactiveStars) {
-            const p = this._project(star.x, star.y, star.z, camYaw, camPitch, focal);
+            const p = this._project(star.x, star.y, star.z, camYaw, camPitch, focal, pb);
             if (!p) continue;
             const item = { star, ...p };
             projectedMap.set(star.id, item);
-            if (p.sx >= -60 && p.sx <= w + 60 && p.sy >= -60 && p.sy <= h + 60) {
+            if (p.sx >= -100 && p.sx <= w + 100 && p.sy >= -100 && p.sy <= h + 100) {
                 this.projectedStars.push(item);
             }
         }
@@ -767,11 +833,11 @@ export class Sky3DEngine {
             }
         });
 
-        // PRITHA letter constellations: edges glow as each letter is discovered and blaze gold-rose on completion
+        // Subtle filaments while exploring; luminous rose-gold when completed or revealed from afar
         for (const edge of this.constellationEdges) {
             const pa = projectedMap.get(edge.a.id);
-            const pb = projectedMap.get(edge.b.id);
-            if (!pa || !pb) continue;
+            const pbPt = projectedMap.get(edge.b.id);
+            if (!pa || !pbPt) continue;
             const letterDone = completedLetters.has(edge.constellationId);
             const aOpen = !(this.sneakPeekActive && !this.sneakPeekIds.has(edge.a.id)) && this.visitedIds.has(edge.a.id);
             const bOpen = !(this.sneakPeekActive && !this.sneakPeekIds.has(edge.b.id)) && this.visitedIds.has(edge.b.id);
@@ -779,27 +845,27 @@ export class Sky3DEngine {
             const either = aOpen || bOpen;
 
             ctx.save();
-            if (letterDone) {
+            if (letterDone || (zoomedFarOut && allCompleted)) {
                 const pulse = 0.86 + 0.14 * Math.sin(t * 2.2);
                 ctx.shadowColor = "rgba(242, 167, 184, 0.55)";
                 ctx.shadowBlur = 10;
                 ctx.strokeStyle = `rgba(245, 207, 149, ${0.92 * pulse})`;
-                ctx.lineWidth = 2.1;
+                ctx.lineWidth = zoomedFarOut ? 2.2 : 1.9;
             } else if (both) {
-                ctx.strokeStyle = "rgba(242, 167, 184, 0.8)";
-                ctx.lineWidth = 1.6;
+                ctx.strokeStyle = zoomedFarOut ? "rgba(242, 167, 184, 0.88)" : "rgba(242, 167, 184, 0.72)";
+                ctx.lineWidth = zoomedFarOut ? 1.85 : 1.5;
             } else if (either) {
-                ctx.strokeStyle = "rgba(245, 207, 149, 0.44)";
-                ctx.lineWidth = 1.1;
-                ctx.setLineDash([5, 4]);
+                ctx.strokeStyle = "rgba(245, 207, 149, 0.34)";
+                ctx.lineWidth = 1.0;
+                ctx.setLineDash([4, 6]);
             } else {
-                ctx.strokeStyle = "rgba(255, 245, 238, 0.28)";
-                ctx.lineWidth = 0.95;
-                ctx.setLineDash([4, 5]);
+                ctx.strokeStyle = zoomedFarOut ? "rgba(255, 245, 238, 0.24)" : "rgba(255, 245, 238, 0.12)";
+                ctx.lineWidth = 0.85;
+                ctx.setLineDash([3, 7]);
             }
             ctx.beginPath();
             ctx.moveTo(pa.sx, pa.sy);
-            ctx.lineTo(pb.sx, pb.sy);
+            ctx.lineTo(pbPt.sx, pbPt.sy);
             ctx.stroke();
             ctx.restore();
         }
@@ -851,7 +917,8 @@ export class Sky3DEngine {
                 ctx.restore();
             }
 
-            if (isSignature || isHovered || isFocused) {
+            const showLabel = (isSignature && !zoomedFarOut) || isHovered || isFocused;
+            if (showLabel) {
                 ctx.save();
                 ctx.font = "500 11.5px 'Inter', system-ui, sans-serif";
                 ctx.textAlign = "center";
@@ -869,7 +936,7 @@ export class Sky3DEngine {
 
         // 10. Burst particles & Fireworks
         for (const b of this.burstParticles) {
-            const p = this._project(b.x, b.y, b.z, camYaw, camPitch, focal);
+            const p = this._project(b.x, b.y, b.z, camYaw, camPitch, focal, pb);
             if (!p) continue;
             const alpha = 1 - b.life / b.maxLife;
             ctx.fillStyle = b.color;
@@ -880,7 +947,7 @@ export class Sky3DEngine {
         }
 
         for (const f of this.fireworks) {
-            const p = this._project(f.x, f.y, f.z, camYaw, camPitch, focal);
+            const p = this._project(f.x, f.y, f.z, camYaw, camPitch, focal, pb);
             if (!p) continue;
             const alpha = Math.max(0, 1 - f.life / f.maxLife);
             ctx.globalAlpha = alpha;
