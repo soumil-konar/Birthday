@@ -21,6 +21,8 @@ window.PRITHA_23_CONFIG = {
     proposalDateISO: "2025-08-26T00:00:00+05:30",
 
     archive22Url: null,
+    backSkyImage: "assets/images/sky_background.webp",
+    backSkyCaption: "Under every sky ♥",
 
     // Music & optional recorded voice note
     musicSrc: "../music/background.mp3",

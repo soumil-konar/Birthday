@@ -71,9 +71,13 @@ export class Sky3DEngine {
 
         this.sprites = {};
         this.nebulaBlobs = [];
+        this.backSkyCanvas = null;
+        this.backSkyRatio = 9 / 16;
+        this.backSkyAnchor = this._sphericalToWorld(Math.PI, 0.14, 620);
         this.lastFrameTime = performance.now();
 
         this._buildSprites();
+        this._buildBackSkySprite();
         this._buildUniverse();
         this._bindEvents();
         this.resize();
@@ -99,6 +103,49 @@ export class Sky3DEngine {
             cx.fillRect(0, 0, 48, 48);
             this.sprites[key] = c;
         });
+    }
+
+    _buildBackSkySprite() {
+        const src = this.config.backSkyImage;
+        if (!src) return;
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => {
+            const cw = 540;
+            const ch = Math.round(cw * ((img.naturalHeight || 1919) / Math.max(1, img.naturalWidth || 1079)));
+            const off = document.createElement("canvas");
+            off.width = cw;
+            off.height = ch;
+            const octx = off.getContext("2d");
+
+            // Draw photo & harmonize tones softly with twilight indigo
+            octx.drawImage(img, 0, 0, cw, ch);
+            octx.globalCompositeOperation = "source-atop";
+            octx.fillStyle = "rgba(18, 28, 58, 0.22)";
+            octx.fillRect(0, 0, cw, ch);
+
+            // Soft elliptical vignette mask so edges dissolve completely into the night sky
+            octx.globalCompositeOperation = "destination-in";
+            octx.save();
+            octx.translate(cw * 0.5, ch * 0.5);
+            octx.scale(1, ch / cw);
+            const rOuter = cw * 0.49;
+            const grad = octx.createRadialGradient(0, 0, cw * 0.14, 0, 0, rOuter);
+            grad.addColorStop(0, "rgba(0,0,0,1)");
+            grad.addColorStop(0.45, "rgba(0,0,0,0.88)");
+            grad.addColorStop(0.74, "rgba(0,0,0,0.38)");
+            grad.addColorStop(0.92, "rgba(0,0,0,0.08)");
+            grad.addColorStop(1, "rgba(0,0,0,0)");
+            octx.fillStyle = grad;
+            octx.beginPath();
+            octx.arc(0, 0, rOuter, 0, Math.PI * 2);
+            octx.fill();
+            octx.restore();
+
+            this.backSkyCanvas = off;
+            this.backSkyRatio = cw / ch;
+        };
+        img.src = src;
     }
 
     _sphericalToWorld(yaw, pitch, dist) {
@@ -670,6 +717,32 @@ export class Sky3DEngine {
             ctx.beginPath();
             ctx.arc(p.sx, p.sy, radius, 0, Math.PI * 2);
             ctx.fill();
+        }
+
+        // 2.5. Hidden 180° rear sky portrait blending softly out of twilight stars
+        const rearCos = -Math.cos(camYaw);
+        if (this.ignited && this.backSkyCanvas && rearCos > 0.12) {
+            const factor = Math.pow(Math.min(1, (rearCos - 0.12) / 0.88), 1.35);
+            const bp = this._project(this.backSkyAnchor.x, this.backSkyAnchor.y, this.backSkyAnchor.z, camYaw, camPitch, focal, 0);
+            if (bp) {
+                const drawH = Math.min(h * 0.68, w * 1.18) * (0.72 + (50 / Math.max(40, this.camera.fov)) * 0.28);
+                const drawW = drawH * this.backSkyRatio;
+                ctx.save();
+                ctx.globalAlpha = 0.40 * factor;
+                ctx.drawImage(this.backSkyCanvas, bp.sx - drawW * 0.5, bp.sy - drawH * 0.5, drawW, drawH);
+
+                if (this.config.backSkyCaption && factor > 0.25) {
+                    const textAlpha = Math.pow((factor - 0.25) / 0.75, 1.15) * 0.88;
+                    ctx.globalAlpha = textAlpha;
+                    ctx.font = "italic 500 22px 'Cormorant Garamond', Georgia, serif";
+                    ctx.textAlign = "center";
+                    ctx.shadowColor = "rgba(8, 12, 26, 0.88)";
+                    ctx.shadowBlur = 10;
+                    ctx.fillStyle = "rgba(245, 207, 149, 0.96)";
+                    ctx.fillText(this.config.backSkyCaption, bp.sx, bp.sy + drawH * 0.43);
+                }
+                ctx.restore();
+            }
         }
 
         // 3. Astronomical declination coordinate arcs
