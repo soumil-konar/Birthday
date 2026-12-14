@@ -36,6 +36,7 @@ export class Sky3DEngine {
         this.sneakPeekActive = false;
         this.sneakPeekIds = new Set();
         this.visitedIds = new Set();
+        this.nameFullyLit = false;
         this.hoveredStar = null;
         this.focusedStarId = null;
 
@@ -115,21 +116,21 @@ export class Sky3DEngine {
             const pos = this._sphericalToWorld(yaw, pitch, dist);
             this.bgStars.push({
                 ...pos,
-                size: Math.random() < 0.06 ? 1.7 + Math.random() * 0.7 : 0.65 + Math.random() * 0.85,
+                size: Math.random() < 0.08 ? 1.9 + Math.random() * 0.85 : 0.85 + Math.random() * 1.0,
                 color: tints[Math.floor(Math.random() * tints.length)],
                 phase: Math.random() * Math.PI * 2,
                 speed: 0.6 + Math.random() * 1.8,
-                alpha: 0.25 + Math.random() * 0.72
+                alpha: 0.42 + Math.random() * 0.58
             });
         }
 
-        // 2. Subtle atmospheric twilight veil (muted indigo-slate, zero neon)
+        // 2. Luminous deep-twilight atmospheric band (inspired by rooftop sky)
         const nebulaSpecs = [
-            { yaw: -0.6, pitch: 0.12, dist: 760, r: 440, color: "rgba(38, 46, 74, 0.22)" },
-            { yaw: 0.8, pitch: 0.18, dist: 760, r: 460, color: "rgba(56, 44, 52, 0.16)" },
-            { yaw: 1.9, pitch: 0.1, dist: 760, r: 440, color: "rgba(34, 48, 66, 0.18)" },
-            { yaw: -1.7, pitch: 0.2, dist: 760, r: 450, color: "rgba(44, 42, 68, 0.18)" },
-            { yaw: 0.0, pitch: 0.55, dist: 720, r: 460, color: "rgba(74, 58, 42, 0.16)" }
+            { yaw: -0.6, pitch: 0.12, dist: 760, r: 460, color: "rgba(48, 66, 114, 0.34)" },
+            { yaw: 0.8, pitch: 0.18, dist: 760, r: 480, color: "rgba(86, 68, 92, 0.22)" },
+            { yaw: 1.9, pitch: 0.1, dist: 760, r: 460, color: "rgba(44, 70, 104, 0.28)" },
+            { yaw: -1.7, pitch: 0.2, dist: 760, r: 470, color: "rgba(58, 58, 102, 0.26)" },
+            { yaw: 0.0, pitch: 0.55, dist: 720, r: 490, color: "rgba(128, 98, 62, 0.22)" }
         ];
         this.nebulaBlobs = nebulaSpecs.map(n => ({
             ...n,
@@ -202,9 +203,9 @@ export class Sky3DEngine {
         const letterSpacing = 0.145;
         const totalSpan = (letters.length - 1) * letterSpacing;
         const startYaw = -totalSpan * 0.5 - 0.04;
-        const basePitch = 0.72;
-        const scaleYaw = 0.095;
-        const scalePitch = 0.11;
+        const basePitch = 0.56;
+        const scaleYaw = 0.092;
+        const scalePitch = 0.105;
 
         this.nameGlyphs = [];
         letters.forEach((ch, idx) => {
@@ -329,6 +330,17 @@ export class Sky3DEngine {
 
     setVisited(ids) {
         this.visitedIds = new Set(ids);
+        if (this.visitedIds.size >= this.config.stars.length) {
+            this.nameFullyLit = true;
+        }
+    }
+
+    setNameFullyLit(lit) {
+        this.nameFullyLit = Boolean(lit);
+    }
+
+    flyToName() {
+        this.flyTo(0, 0.58, null);
     }
 
     setLanternMode(enabled) {
@@ -562,11 +574,11 @@ export class Sky3DEngine {
         const h = this.height;
         const energy = this.audio ? this.audio.getAudioEnergy() : { bass: 0.2, mid: 0.2, energy: 0.2 };
 
-        // 1. Deep nocturnal observatory sky
+        // 1. Rich deep-twilight observatory sky (inspired by puzzle.jpg rooftop sky)
         const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
-        skyGrad.addColorStop(0, "#05060b");
-        skyGrad.addColorStop(0.58, "#090b14");
-        skyGrad.addColorStop(1, "#111320");
+        skyGrad.addColorStop(0, "#090f1f");
+        skyGrad.addColorStop(0.55, "#111b33");
+        skyGrad.addColorStop(1, "#1e2944");
         ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, w, h);
 
@@ -591,9 +603,9 @@ export class Sky3DEngine {
             ctx.fill();
         }
 
-        // 3. Astronomical declination coordinate arcs (ultra-subtle plate lines)
-        ctx.strokeStyle = "rgba(223, 185, 122, 0.055)";
-        ctx.lineWidth = 0.75;
+        // 3. Astronomical declination coordinate arcs
+        ctx.strokeStyle = "rgba(228, 193, 132, 0.11)";
+        ctx.lineWidth = 0.85;
         for (const ring of this.meridianRings) {
             ctx.beginPath();
             let started = false;
@@ -618,9 +630,14 @@ export class Sky3DEngine {
             const p = this._project(s.x, s.y, s.z, camYaw, camPitch, focal);
             if (!p || p.sx < -10 || p.sx > w + 10 || p.sy < -10 || p.sy > h + 10) continue;
 
-            const twinkle = 0.65 + 0.35 * Math.sin(t * s.speed + s.phase);
-            const alpha = Math.min(0.95, s.alpha * twinkle * (1 + energy.energy * 0.25));
-            const r = s.size * (0.7 + p.scale * 0.22);
+            const twinkle = 0.72 + 0.28 * Math.sin(t * s.speed + s.phase);
+            const alpha = Math.min(1, s.alpha * twinkle * (1 + energy.energy * 0.25));
+            const r = s.size * (0.78 + p.scale * 0.24);
+
+            if (s.size > 1.7) {
+                ctx.globalAlpha = alpha * 0.45;
+                ctx.drawImage(this.sprites.brass, p.sx - r * 3.5, p.sy - r * 3.5, r * 7, r * 7);
+            }
 
             ctx.globalAlpha = alpha;
             ctx.fillStyle = s.color;
@@ -716,9 +733,9 @@ export class Sky3DEngine {
             if (!pa || !pb) continue;
             const both = !this.sneakPeekActive && this.visitedIds.has(edge.a.id) && this.visitedIds.has(edge.b.id);
             ctx.save();
-            ctx.strokeStyle = both ? "rgba(223, 185, 122, 0.48)" : "rgba(242, 237, 228, 0.14)";
-            ctx.lineWidth = both ? 1.1 : 0.7;
-            if (!both) ctx.setLineDash([3, 5]);
+            ctx.strokeStyle = both ? "rgba(228, 193, 132, 0.78)" : "rgba(244, 239, 230, 0.30)";
+            ctx.lineWidth = both ? 1.45 : 0.85;
+            if (!both) ctx.setLineDash([4, 5]);
             ctx.beginPath();
             ctx.moveTo(pa.sx, pa.sy);
             ctx.lineTo(pb.sx, pb.sy);
@@ -726,26 +743,51 @@ export class Sky3DEngine {
             ctx.restore();
         }
 
-        // PRITHA celestial star-calligraphy above Crown
+        // PRITHA celestial star-calligraphy: lights up letter by letter and blazes when complete
         if (this.nameGlyphs.length > 0) {
+            const groups = [
+                [1, 2, 3, 4, 5],
+                [6, 7, 8, 9, 10],
+                [11, 12, 13, 14, 15],
+                [16, 17, 18, 19, 20],
+                [21, 22],
+                [23]
+            ];
+            const allLit = this.nameFullyLit || (!this.sneakPeekActive && this.visitedIds.size >= this.config.stars.length);
+
             ctx.save();
-            for (const letter of this.nameGlyphs) {
+            this.nameGlyphs.forEach((letter, lIdx) => {
+                const groupIds = groups[lIdx] || [];
+                const hitCount = this.sneakPeekActive ? 0 : groupIds.filter(id => this.visitedIds.has(id)).length;
+                const letterLit = allLit || (groupIds.length > 0 && hitCount === groupIds.length);
+                const letterPartial = !letterLit && hitCount > 0;
+                const glowPulse = letterLit ? (0.85 + 0.15 * Math.sin(t * 2.4 + lIdx * 0.6)) : 1;
+
                 for (const stroke of letter.strokes) {
                     const pts = stroke.map(pt => this._project(pt.x, pt.y, pt.z, camYaw, camPitch, focal)).filter(Boolean);
                     if (pts.length < 2) continue;
-                    ctx.strokeStyle = "rgba(223, 185, 122, 0.22)";
-                    ctx.lineWidth = 0.8;
+
+                    ctx.strokeStyle = letterLit
+                        ? `rgba(235, 200, 138, ${0.88 * glowPulse})`
+                        : (letterPartial ? "rgba(228, 193, 132, 0.44)" : "rgba(244, 239, 230, 0.18)");
+                    ctx.lineWidth = letterLit ? 1.8 : 0.85;
                     ctx.beginPath();
                     pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy));
                     ctx.stroke();
+
                     for (const p of pts) {
-                        ctx.fillStyle = "rgba(242, 237, 228, 0.75)";
+                        if (letterLit) {
+                            ctx.globalAlpha = 0.85 * glowPulse;
+                            ctx.drawImage(this.sprites.brass, p.sx - 12, p.sy - 12, 24, 24);
+                        }
+                        ctx.globalAlpha = 1;
+                        ctx.fillStyle = letterLit ? "#fff9eb" : (letterPartial ? "rgba(235, 200, 138, 0.78)" : "rgba(244, 239, 230, 0.42)");
                         ctx.beginPath();
-                        ctx.arc(p.sx, p.sy, 1.4, 0, Math.PI * 2);
+                        ctx.arc(p.sx, p.sy, letterLit ? 2.6 : 1.5, 0, Math.PI * 2);
                         ctx.fill();
                     }
                 }
-            }
+            });
             ctx.restore();
         }
 
@@ -759,32 +801,32 @@ export class Sky3DEngine {
             const isFocused = this.focusedStarId === star.id;
             const pulse = 1 + Math.sin(t * 2.2 + star.pulsePhase) * 0.12 + energy.bass * 0.14;
 
-            const haloSize = (isSignature ? 16 : 9) * Math.min(1.4, Math.max(0.75, scale * 0.6)) * pulse * (isHovered ? 1.25 : 1);
+            const haloSize = (isSignature ? 22 : 12) * Math.min(1.45, Math.max(0.8, scale * 0.65)) * pulse * (isHovered ? 1.25 : 1);
             const sprite = isSealed ? this.sprites.ivory : this.sprites.brass;
 
-            ctx.globalAlpha = isSealed ? (isHovered ? 0.6 : 0.28) : (isVisited ? 0.92 : 0.78);
+            ctx.globalAlpha = isSealed ? (isHovered ? 0.72 : 0.48) : (isVisited ? 0.98 : 0.86);
             ctx.drawImage(sprite, sx - haloSize, sy - haloSize, haloSize * 2, haloSize * 2);
 
             // Pinpoint luminous core
             ctx.globalCompositeOperation = "source-over";
-            ctx.fillStyle = isSealed ? "rgba(210, 214, 228, 0.68)" : "#fffbf2";
+            ctx.fillStyle = isSealed ? "rgba(224, 228, 240, 0.78)" : "#fffcf5";
             ctx.beginPath();
-            ctx.arc(sx, sy, isSignature ? 2.5 : 1.7, 0, Math.PI * 2);
+            ctx.arc(sx, sy, isSignature ? 3.2 : 2.2, 0, Math.PI * 2);
             ctx.fill();
 
             if (isSignature) {
                 ctx.save();
-                ctx.strokeStyle = isSealed ? "rgba(210, 214, 228, 0.28)" : "rgba(223, 185, 122, 0.55)";
-                ctx.lineWidth = isHovered || isFocused ? 1.2 : 0.8;
+                ctx.strokeStyle = isSealed ? "rgba(220, 224, 238, 0.42)" : "rgba(228, 193, 132, 0.72)";
+                ctx.lineWidth = isHovered || isFocused ? 1.4 : 0.95;
                 if (isSealed) ctx.setLineDash([2, 3]);
                 ctx.beginPath();
                 ctx.arc(sx, sy, haloSize * 0.65, 0, Math.PI * 2);
                 ctx.stroke();
 
                 if (!isSealed) {
-                    const spike = haloSize * 0.7;
-                    ctx.strokeStyle = "rgba(255, 250, 240, 0.45)";
-                    ctx.lineWidth = 0.75;
+                    const spike = haloSize * 0.75;
+                    ctx.strokeStyle = "rgba(255, 250, 240, 0.65)";
+                    ctx.lineWidth = 0.85;
                     ctx.beginPath();
                     ctx.moveTo(sx - spike, sy);
                     ctx.lineTo(sx + spike, sy);
@@ -797,13 +839,13 @@ export class Sky3DEngine {
 
             if (isSignature || isHovered || isFocused) {
                 ctx.save();
-                ctx.font = "400 10px 'JetBrains Mono', ui-monospace, monospace";
+                ctx.font = "400 10.5px 'JetBrains Mono', ui-monospace, monospace";
                 ctx.textAlign = "center";
                 ctx.fillStyle = isSealed
-                    ? "rgba(200, 204, 218, 0.52)"
-                    : (isVisited ? "rgba(223, 185, 122, 0.92)" : "rgba(242, 237, 228, 0.86)");
+                    ? "rgba(218, 222, 236, 0.68)"
+                    : (isVisited ? "rgba(235, 200, 138, 0.98)" : "rgba(244, 239, 230, 0.92)");
                 const labelText = isSealed
-                    ? (isSignature ? "DEC 22" : "DEC 22")
+                    ? "DEC 22"
                     : `${String(star.id).padStart(2, "0")} · ${star.title.toUpperCase()}`;
                 ctx.fillText(labelText, sx, sy + haloSize * 0.9 + 14);
                 ctx.restore();

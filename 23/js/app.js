@@ -295,7 +295,7 @@ function updateProgressUI() {
     } else {
         el.nextStarBtn.textContent = state.isSneakPeek
             ? "Preview Complete · Dec 22"
-            : "All 23 Lit · Finale";
+            : "All 23 Lit · Look Up";
     }
 
     renderAtlasList();
@@ -1218,9 +1218,10 @@ function renderCakeModal(star) {
         onExtinguished: () => {
             haptics.firework();
             audio.playIgniteChord();
+            sky.setNameFullyLit(true);
             sky.launchFireworksBurst(6);
             meterFill.style.width = "100%";
-            status.innerHTML = `<strong style="color:var(--brass);">Happy 23rd, ${config.recipientName}.</strong><br>Your wish is in the sky.`;
+            status.innerHTML = `<strong style="color:var(--brass);">Happy 23rd, ${config.recipientName}.</strong><br>Your wish is in the sky, and your name is lit above.`;
 
             actions.innerHTML = "";
             const relightBtn = document.createElement("button");
@@ -1391,6 +1392,7 @@ function renderFinaleModal(star) {
         if (revealed) return;
         revealed = true;
         haptics.ignite();
+        sky.setNameFullyLit(true);
         scratchCanvas.style.transition = "opacity 0.5s ease";
         scratchCanvas.style.opacity = "0";
         scratchCanvas.style.pointerEvents = "none";
@@ -1512,10 +1514,12 @@ function renderFinaleModal(star) {
     const fwBtn = document.createElement("button");
     fwBtn.type = "button";
     fwBtn.className = "secondary-btn";
-    fwBtn.textContent = "Fireworks";
+    fwBtn.textContent = "Look Up at PRITHA";
     fwBtn.addEventListener("click", () => {
         haptics.firework();
+        sky.setNameFullyLit(true);
         closeModal();
+        sky.flyToName();
         sky.launchFireworksBurst(6);
     });
 
@@ -1582,8 +1586,17 @@ el.whisperNext.addEventListener("click", () => {
 
 el.nextStarBtn.addEventListener("click", () => {
     const pool = getExplorePool();
-    const next = getNextUnvisitedStar() || (state.isSneakPeek ? pool[0] : config.stars.find(s => s.id === 22)) || pool[0];
-    flyAndOpenStar(next);
+    const next = getNextUnvisitedStar();
+    if (next) {
+        flyAndOpenStar(next);
+    } else if (state.isSneakPeek) {
+        flyAndOpenStar(pool[0]);
+    } else {
+        haptics.chime();
+        sky.setNameFullyLit(true);
+        sky.flyToName();
+        sky.launchFireworksBurst(4);
+    }
 });
 
 el.crownShortcutBtn.addEventListener("click", () => {
