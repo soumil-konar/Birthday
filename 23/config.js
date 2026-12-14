@@ -10,9 +10,9 @@ window.PRITHA_23_CONFIG = {
     age: 23,
     senderName: "Soumil",
 
-    // Dec 22, 2026 Midnight IST (set false for local/open testing; flip to true for midnight lock)
+    // Dec 22, 2026 Midnight IST (Sneak Peek active until midnight; open ?preview=1 anytime to unlock all)
     birthdayISO: "2026-12-22T00:00:00+05:30",
-    countdownEnabled: false,
+    countdownEnabled: true,
     sneakPeekEnabled: true,
     sneakPeekStarIds: [1, 2, 5, 9, 11, 14, 17],
 
