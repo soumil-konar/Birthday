@@ -203,7 +203,7 @@
         }
         modal.querySelector("#ee23-modal-h3").textContent = customHeadline || "One Year Later";
         modal.querySelector("#ee23-modal-p").textContent = customBody ||
-            "The tree from twenty-two grew into twenty-three stars waiting for you.";
+            "The blossoms from twenty-two drifted up into a sky waiting for you ♥";
         modal.classList.add("is-open");
     }
 
@@ -284,6 +284,7 @@
             base + "/23/js/sky3d.js",
             base + "/23/js/audio.js",
             base + "/23/assets/images/puzzle.jpg",
+            base + "/23/assets/images/sky_background.webp",
             base + "/23/assets/images/timeline/01-20251222.jpg",
             base + "/23/assets/images/timeline/02-20251222.jpg",
             base + "/23/assets/images/timeline/03-20251222.jpg"

@@ -10,8 +10,17 @@ const config = window.PRITHA_23_CONFIG;
 const VISITED_STORAGE_KEY = "pritha_23_visited_stars";
 const WISH_STORAGE_KEY = "pritha_23_saved_wish";
 
+const loadVisitedStars = () => {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(VISITED_STORAGE_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+        return [];
+    }
+};
+
 const state = {
-    visited: new Set(JSON.parse(localStorage.getItem(VISITED_STORAGE_KEY) || "[]")),
+    visited: new Set(loadVisitedStars()),
     savedWish: localStorage.getItem(WISH_STORAGE_KEY) || "",
     ignited: false,
     isSneakPeek: false,
@@ -431,10 +440,10 @@ function openSealedTeaserModal(star) {
     card.className = "sealed-card";
     card.innerHTML = `
         <p style="color:var(--text-main); font-family:var(--font-serif); font-size:1.45rem; font-style:italic; margin-bottom:8px;">
-            Wait until the twenty-second.
+            Waiting for December 22 ♥
         </p>
         <p style="font-size:0.88rem; color:var(--text-muted); max-width:340px; margin:0 auto;">
-            This plate opens on December 22 at 00:00. Until then, explore the open preview stars or send a lantern up.
+            This star unlocks on December 22 at midnight. Until then, explore the open preview stars or send a lantern up.
         </p>
         <div class="sealed-mini-cd" id="sealed-mini-cd"></div>
         <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
@@ -1236,10 +1245,9 @@ function renderCakeModal(star) {
         onExtinguished: () => {
             haptics.firework();
             audio.playIgniteChord();
-            sky.setNameFullyLit(true);
             sky.launchFireworksBurst(6);
             meterFill.style.width = "100%";
-            status.innerHTML = `<strong style="color:var(--rose);">Happy 23rd, ${config.recipientName} ♥</strong><br>Your wish is in the sky, and your whole name is glowing above.`;
+            status.innerHTML = `<strong style="color:var(--rose);">Happy 23rd, ${config.recipientName} ♥</strong><br>Your wish is soaring up into the stars.`;
 
             actions.innerHTML = "";
             const relightBtn = document.createElement("button");
@@ -1399,7 +1407,7 @@ function renderFinaleModal(star) {
             sctx.arc(Math.random() * w, Math.random() * h, 1, 0, Math.PI * 2);
             sctx.fill();
         }
-        sctx.font = "500 11px 'JetBrains Mono', monospace";
+        sctx.font = "600 13px 'Inter', system-ui, sans-serif";
         sctx.textAlign = "center";
         sctx.fillStyle = "#f2a7b8";
         sctx.fillText("Scratch or tap to reveal your clues ♥", w * 0.5, h * 0.52);
@@ -1410,7 +1418,6 @@ function renderFinaleModal(star) {
         if (revealed) return;
         revealed = true;
         haptics.ignite();
-        sky.setNameFullyLit(true);
         scratchCanvas.style.transition = "opacity 0.5s ease";
         scratchCanvas.style.opacity = "0";
         scratchCanvas.style.pointerEvents = "none";
@@ -1418,33 +1425,33 @@ function renderFinaleModal(star) {
         sky.launchFireworksBurst(4);
     };
 
-    const eraseAt = (cx, cy) => {
+    const eraseAt = (cx, cy, step = 1) => {
         if (revealed) return;
         const rect = scratchCanvas.getBoundingClientRect();
         const x = cx - rect.left;
         const y = cy - rect.top;
         sctx.globalCompositeOperation = "destination-out";
         sctx.beginPath();
-        sctx.arc(x, y, 24, 0, Math.PI * 2);
+        sctx.arc(x, y, 26, 0, Math.PI * 2);
         sctx.fill();
-        scratchedSamples++;
-        if (scratchedSamples > 18) revealGift();
+        scratchedSamples += step;
+        if (scratchedSamples > 12) revealGift();
     };
 
-    const onWinMove = (e) => { if (scratching) eraseAt(e.clientX, e.clientY); };
+    const onWinMove = (e) => { if (scratching) eraseAt(e.clientX, e.clientY, 1); };
     const onWinUp = () => { scratching = false; };
 
-    scratchCanvas.addEventListener("mousedown", e => { scratching = true; eraseAt(e.clientX, e.clientY); });
+    scratchCanvas.addEventListener("mousedown", e => { scratching = true; eraseAt(e.clientX, e.clientY, 4); });
     window.addEventListener("mousemove", onWinMove);
     window.addEventListener("mouseup", onWinUp);
     scratchCanvas.addEventListener("touchstart", e => {
         e.preventDefault();
         scratching = true;
-        if (e.touches[0]) eraseAt(e.touches[0].clientX, e.touches[0].clientY);
+        if (e.touches[0]) eraseAt(e.touches[0].clientX, e.touches[0].clientY, 4);
     }, { passive: false });
     scratchCanvas.addEventListener("touchmove", e => {
         e.preventDefault();
-        if (scratching && e.touches[0]) eraseAt(e.touches[0].clientX, e.touches[0].clientY);
+        if (scratching && e.touches[0]) eraseAt(e.touches[0].clientX, e.touches[0].clientY, 1);
     }, { passive: false });
 
     const wishCard = document.createElement("div");
@@ -1485,7 +1492,7 @@ function renderFinaleModal(star) {
         audio.playLanternWhoosh();
         sky.spawnLantern(star.yaw, -0.15);
         sky.launchFireworksBurst(3);
-        wishFb.textContent = "Saved to your keepsake plate and released into the sky.";
+        wishFb.textContent = "Saved to your star chart poster and released into the sky ♥";
     });
 
     wishCard.querySelector("#wish-wa-btn").addEventListener("click", () => {

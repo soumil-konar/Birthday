@@ -141,36 +141,39 @@ export class BirthdayCakeCanvas {
 
     _render(t) {
         const ctx = this.ctx;
-        ctx.fillStyle = "#06070c";
+        const bg = ctx.createLinearGradient(0, 0, 0, this.height);
+        bg.addColorStop(0, "#0b1121");
+        bg.addColorStop(1, "#182342");
+        ctx.fillStyle = bg;
         ctx.fillRect(0, 0, this.width, this.height);
 
         const litCount = this.candles.filter(c => c.lit).length;
         if (litCount > 0) {
             const glow = ctx.createRadialGradient(170, 128, 8, 170, 128, 170);
-            const intensity = (litCount / 23) * (0.2 + Math.sin(t * 4.5) * 0.02);
-            glow.addColorStop(0, `rgba(223, 185, 122, ${intensity})`);
-            glow.addColorStop(0.55, `rgba(180, 110, 62, ${intensity * 0.35})`);
+            const intensity = (litCount / 23) * (0.24 + Math.sin(t * 4.5) * 0.02);
+            glow.addColorStop(0, `rgba(245, 207, 149, ${intensity})`);
+            glow.addColorStop(0.55, `rgba(242, 167, 184, ${intensity * 0.35})`);
             glow.addColorStop(1, "rgba(0, 0, 0, 0)");
             ctx.fillStyle = glow;
             ctx.fillRect(0, 0, this.width, this.height);
         }
 
-        // Minimal obsidian & hairline brass plinth
-        ctx.strokeStyle = "rgba(223, 185, 122, 0.35)";
-        ctx.lineWidth = 1;
+        // Warm twilight & rose-gold platter
+        ctx.strokeStyle = "rgba(242, 167, 184, 0.42)";
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.ellipse(170, 212, 128, 22, 0, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.fillStyle = "#0b0c13";
+        ctx.fillStyle = "#121b33";
         ctx.beginPath();
         ctx.ellipse(170, 212, 127, 21, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.font = "500 13px 'JetBrains Mono', monospace";
+        ctx.font = "italic 600 17px 'Cormorant Garamond', Georgia, serif";
         ctx.textAlign = "center";
-        ctx.fillStyle = "rgba(223, 185, 122, 0.55)";
-        ctx.fillText("X X I I I", 170, 250);
+        ctx.fillStyle = "rgba(245, 207, 149, 0.85)";
+        ctx.fillText("Make a Wish · 23 ♥", 170, 252);
 
         // 23 thin ivory wax candles & realistic incandescent flames
         for (const c of this.candles) {
